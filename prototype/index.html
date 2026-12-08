@@ -36,6 +36,8 @@ button{font-family:inherit;cursor:pointer}
 #pbar .step{color:var(--g-400);font-family:var(--mono);font-size:11px}
 #pbar button{background:transparent;border:1px solid var(--g-600);color:#fff;border-radius:var(--r-input);padding:4px 11px;font-size:11.5px;font-weight:500}
 #pbar button:hover{background:var(--g-800)}
+/* Phone: the prototype bar keeps its controls on one line (its words drop; the selects keep their values). */
+@media(max-width:560px){#pbar{gap:8px;padding:0 10px}#pbar>span:nth-of-type(2),#pbar .step,#pbar .tag{display:none}#pbar label{font-size:0;gap:0}#pbar select{max-width:96px}#pbar button{white-space:nowrap;padding:4px 8px}}
 
 /* ══ fake app chrome ══ */
 #app{position:absolute;inset:38px 0 0 0;display:flex;filter:saturate(.9)}
@@ -60,6 +62,10 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .btn-p[disabled],.btn-p[aria-disabled="true"]{background:var(--g-300);cursor:not-allowed}
 .btn-s{background:#fff;color:var(--g-700);border-color:var(--g-200)}.btn-s:hover{background:var(--g-50)}
 .btn-g{background:transparent;color:var(--g-500);border-color:var(--g-200)}.btn-g:hover{color:var(--g-500);background:var(--g-100)}
+.btn-g[disabled]{color:var(--g-300);cursor:not-allowed}.btn-g[disabled]:hover{color:var(--g-300);background:transparent}
+.m-hd .btn-g[disabled]:hover{color:var(--g-300);background:transparent}
+.tgbox input[disabled],.ck input[disabled]{cursor:not-allowed}.chip-t button[disabled]{cursor:not-allowed;color:var(--g-300)}
+.ck input[disabled]+span .t{color:var(--g-500)}
 .btn-l{background:transparent;color:var(--blue-700);border:0;font-weight:500}.btn-l:hover{color:var(--blue-800)}
 
 /* dropdown */
@@ -124,6 +130,7 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .bn-gry svg{margin-top:1px}
 .bn-1{align-items:center}.bn-1 svg{margin-top:0}
 .bn-grn{background:var(--grn-50);border:1px solid var(--grn-200);color:var(--grn-900)}
+#crmrows tr{transition:background-color .8s ease-out}#crmrows tr.fresh{background:var(--blue-50)}
 .bn-blu{background:var(--blue-50);border:1px solid var(--blue-200);color:var(--blue-900)}
 
 /* map table */
@@ -145,10 +152,12 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 
 /* ══ step 2: the field picker ══ */
 .fpick{position:relative;flex:0 0 190px}
-.fcell{flex:0 0 220px;display:flex;align-items:center;gap:6px}
+.fcell{flex:0 0 220px;display:flex;align-items:center}.fcell .fpick{flex:1 1 auto}
 .mx{flex:0 0 24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:9999px;color:var(--g-400);cursor:pointer}
 .mx:hover{background:var(--g-100);color:var(--g-700)}
-.mx-sp{flex:0 0 24px}
+.fpick .clr-sp{flex:0 0 18px}
+.fpick>button.fclr{position:absolute;padding:0;gap:0;font-size:inherit;right:28px;top:50%;transform:translateY(-50%);width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border:0;background:transparent;border-radius:9999px;color:var(--g-400);cursor:pointer}
+.fpick>button.fclr:hover{background:var(--g-100);color:var(--g-700)}
 .fm-new{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--g-200);background:#fff;padding:9px 13px;font-size:12.5px;font-weight:600;color:var(--blue-700);cursor:pointer}
 .fm-new:hover{background:var(--blue-50)}
 .cf{padding:12px;display:flex;flex-direction:column;gap:8px}.cf label{font-size:12px;font-weight:600;color:var(--g-700)}
@@ -158,8 +167,8 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .fpick>button .v{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fpick>button svg{flex:0 0 auto;opacity:.6}
 .fpick.err>button{border-color:var(--red-700);color:var(--red-700)}
-/* Unmatched column: the only Map Fields highlight, on the select that needs a pick. */
-.fpick.need>button{border-color:var(--yel-600);background:var(--yel-50);color:var(--yel-900)}
+/* Unmatched column: as production (map-list.tsx, _select.scss), the select shows its placeholder in grey; no highlight. */
+.fpick.need>button{color:var(--g-500)}
 .fmenu{position:absolute;z-index:30;top:calc(100% + 4px);right:0;width:256px;background:#fff;border:1px solid var(--g-200);border-radius:var(--r-btn);box-shadow:var(--sh-lg);overflow:hidden}
 .fmenu input{display:block;width:100%;border:0;border-bottom:1px solid var(--g-200);padding:9px 11px;font-family:inherit;font-size:12.5px;color:var(--g-900);outline:none}
 .fmenu .list{max-height:208px;overflow:auto;padding:4px}
@@ -187,7 +196,7 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .fsel>button{height:34px;min-width:120px;display:flex;align-items:center;gap:8px;padding:0 10px;font-family:inherit;font-size:13.5px;text-align:left;border:1px solid var(--g-300);border-radius:var(--r-input);background:#fff;color:var(--g-800);cursor:pointer}
 .fsel>button .v{flex:1;white-space:nowrap}.fsel>button svg{flex:0 0 auto;opacity:.6;transition:transform .15s}
 .fsel>button:hover{border-color:var(--g-400)}.fsel>button[aria-expanded=true]{border-color:var(--blue-600)}.fsel>button[aria-expanded=true] svg{transform:rotate(180deg)}
-.fsel.ca>button{min-width:200px}.mfoot .fsel+.mf-l{margin-left:14px}.mfoot .ib+.fsel{margin-left:2px}
+.fsel.ca>button{min-width:200px}.fsel>button[disabled]{cursor:not-allowed;color:var(--g-500);border-color:var(--g-200)}.fsel>button[disabled]:hover{border-color:var(--g-200)}.cano{font-size:12.5px;line-height:18px;color:var(--g-500)}.mfoot .fsel+.mf-l{margin-left:14px}.mfoot .ib+.fsel{margin-left:2px}
 .fsel .fmenu{left:0;right:auto;width:auto;min-width:100%;overflow:visible}.fsel .fmenu .list{max-height:none;overflow:visible}
 .fsel .fmenu .opt{position:relative;display:block;width:100%;font-size:13.5px;padding:8px 12px;white-space:normal;text-align:left}
 .fsel.ca .fmenu{min-width:300px}.fsel .fmenu .opt .ol{display:block;color:var(--g-900)}.fsel .fmenu .opt .od{display:block;margin-top:2px;font-size:12.5px;line-height:17px;color:var(--g-500)}
@@ -206,7 +215,7 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .cfm-op{display:flex;align-items:center;gap:6px}.cfm-add{align-self:flex-start;font-size:13px;font-weight:500}
 .cfm-ft{display:flex;justify-content:flex-end;gap:16px;padding:14px 22px;border-top:1px solid var(--g-200)}
 /* Review options share the card's inner edge (17px), so labels, controls and the card's numbers line up. */
-.opts{display:flex;flex-direction:column;gap:14px;padding:0 17px;margin-top:5px}
+.opts{display:flex;flex-direction:column;gap:14px;margin-top:5px}
 .opts .setr .k,.setr.ins .k{font-size:13.5px;line-height:20px;font-weight:500;color:var(--g-800);padding-top:7px}
 .opts .setr .k.vk{padding-top:0}
 .opts .ck{padding:0}.opts .ck .t{font-size:13.5px;color:var(--g-900)}
@@ -216,7 +225,6 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .ck input{margin-top:2px;width:15px;height:15px;accent-color:var(--blue-700);flex:0 0 auto}
 .ck .t{display:block;font-size:14px;line-height:20px;color:var(--g-800)}
 .ck .sb{display:block;font-size:12.5px;line-height:18px;color:var(--g-500);margin-top:1px}
-.sub{margin-left:25px;border-left:2px solid var(--g-200);padding-left:13px;margin-top:2px}
 .cred{font-size:13px;line-height:19px;color:var(--g-600);font-variant-numeric:tabular-nums;margin-top:5px}
 .cred strong{color:var(--g-900);font-weight:600}.cred.short{color:var(--yel-900)}.cred.short strong{color:var(--yel-900)}
 .crb{min-height:28px;height:28px;padding:4px 12px;font-size:12.5px;background:#fff;color:var(--g-800);border:1px solid var(--g-300)}
@@ -247,21 +255,8 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 .rv-o .c.am{color:var(--yel-900)}
 .rv-o .rv-m.sub{margin-top:2px}
 .rv-o .tg{align-self:flex-start}
-.pc-t{font-size:15px;font-weight:600;color:var(--g-900);line-height:22px}.pc-s{font-size:13px;color:var(--g-500);line-height:19px}
-.rc{border:1px solid var(--g-200);border-radius:var(--r-btn);background:#fff}
-.rc-h{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--g-50);border-bottom:1px solid var(--g-200);border-radius:var(--r-btn) var(--r-btn) 0 0}
-.rc-after{margin-top:8px;padding:0 17px}
-.rc-b{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:9999px;background:#DCFCE7;color:#15803D}
-.rc-b.w{background:var(--yel-50);color:var(--yel-700)}
-.rc-g{padding:6px 0}.rc-g+.rc-g{border-top:1px solid var(--g-200)}
-.rc-r{display:flex;align-items:baseline;justify-content:space-between;gap:16px;padding:6px 16px;font-size:13.5px;line-height:20px}
-.rc-l{display:inline-flex;align-items:baseline;flex-wrap:wrap;column-gap:8px;color:var(--g-700)}
-.rc-n{font-size:12.5px;color:var(--g-500)}
-.rc-v{font-weight:600;color:var(--g-900);font-variant-numeric:tabular-nums}
-.rc-v .pc-sp{width:14px;height:14px;vertical-align:-2px}
-.rc .rc-dl{display:inline-flex;align-items:center;gap:4px;font-size:12.5px;font-weight:500;align-self:center}
+.pc-t{font-size:15px;font-weight:600;color:var(--g-900);line-height:22px}
 
-.pc-bw{background:var(--blue-50);color:var(--blue-700)}
 .pc-sp{display:inline-block;width:16px;height:16px;border-radius:9999px;border:2px solid var(--blue-200);border-top-color:var(--blue-700);animation:pcspin .8s linear infinite}
 @keyframes pcspin{to{transform:rotate(360deg)}}@media(prefers-reduced-motion:reduce){.pc-sp{animation-duration:2.4s}}
 
@@ -300,12 +295,6 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
 /* ══ the result strip: what an import leaves behind ══ */
 #strip{flex:0 0 auto}
 /* After an import: the list refreshed itself, and says so. Grey: nothing needs fixing. */
-.lu{display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px;padding:10px 24px;border-bottom:1px solid var(--g-200);background:var(--g-50);font-size:13px;line-height:1.45;color:var(--g-600)}
-.lu>svg{flex:0 0 auto;color:var(--g-500)}
-.lu>span{flex:0 1 auto;min-width:0}
-.lu strong{color:var(--g-800);font-weight:600}
-.lu .lnkb{flex:0 0 auto}
-@media(max-width:720px){.lu .lnkb{flex-basis:100%;text-align:left;padding-left:22px}}
 .strip{display:flex;align-items:center;gap:13px;padding:11px 24px;border-bottom:1px solid var(--g-200);font-size:13.5px}
 .strip.todo{background:var(--yel-50);color:var(--yel-900);border-bottom-color:var(--yel-200)}
 .strip .msg{flex:1;line-height:1.45;min-width:0}
@@ -352,6 +341,9 @@ table.crm td{padding:11px 24px;border-bottom:1px solid var(--g-100);color:var(--
   .strip .btn{order:3;flex:1 1 auto}.strip.todo .btn:first-of-type{margin-left:30px}
   .m-ft{row-gap:12px}.m-ft .sp{display:none}.m-ft .ftlink{flex:1 1 100%}.m-ft .btn{flex:1 1 100%}
   #async{right:16px}
+  .fsel.ca .fmenu{min-width:100%;width:100%}
+    #modal{overflow:clip}.m-ft.stk{position:sticky;bottom:-30px;z-index:2;background:#fff;border-top:1px solid var(--g-200)}.rule.rs{display:none}
+  .opts .setr{flex-direction:column;gap:4px}.opts .setr .k,.opts .setr .k.vk{flex:none;padding-top:0}.opts .setr>.v{flex:none;width:100%}
   .cfg{flex-direction:column;gap:6px;align-items:stretch}.setr select{width:100%;min-width:0!important}.cfg .k{flex:none;padding-top:0}.cfg select{min-width:0;width:100%;align-self:stretch}}
 body.mopen #toast{bottom:auto;top:50px}
 #mtitle:focus{outline:none}
@@ -396,6 +388,42 @@ body.mopen #toast{bottom:auto;top:50px}
 .pvt td{color:var(--g-700);padding:9px 14px;border-bottom:1px solid var(--g-100);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
 .pvt tr:last-child td{border-bottom:0}
 .m-bd>.restored{max-width:none}
+/* ══ Review and Import: one table, the reviewer's mock (9 Dec 2026). Heading row, bordered table with a grey header
+   band, then Tags and Verification. Labels never wrap at 720px; What happens wraps if it must. ══ */
+.rvt-hd{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+.rvt-hd .pc-t{text-wrap:pretty;font-variant-numeric:tabular-nums}
+.rvt-tot{flex:0 0 auto;font-size:12.5px;line-height:18px;color:var(--g-500);font-variant-numeric:tabular-nums;white-space:nowrap}
+table.rvt{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:0;border:1px solid var(--g-200);border-radius:var(--r-btn);font-size:13.5px;line-height:20px;font-variant-numeric:tabular-nums}
+.rvt col.c1{width:188px}.rvt col.c2{width:76px}
+.rvt th,.rvt td{text-align:left;vertical-align:middle;border-bottom:1px solid var(--g-200)}
+.rvt thead th{background:var(--g-100);font-weight:500;font-size:12.5px;line-height:18px;color:var(--g-600);padding:9px 14px}
+.rvt thead th:first-child{border-top-left-radius:3px}.rvt thead th:last-child{border-top-right-radius:3px}
+.rvt tbody th,.rvt tbody td{padding:10px 14px}
+.rvt tbody th{font-weight:400;color:var(--g-800);white-space:nowrap}
+.rvt tbody td.rn{font-weight:600;color:var(--g-900)}
+.rvt tbody td.rw{color:var(--g-700);text-wrap:pretty}
+.rvt tbody tr:last-child>*{border-bottom:0}
+.rvt tr.red th,.rvt tr.red td.rn{color:var(--red-700)}
+.rvt .lnkb{text-decoration:underline;text-underline-offset:2px}
+.rvt .fsel{display:block;width:max-content;max-width:100%}.rvt .fsel.ca>button{min-width:200px}
+.rvt .cano{display:block;margin-top:6px}
+.rvt .pc-sp{width:14px;height:14px;vertical-align:-2px}
+.rvt-n{display:flex;flex-direction:column;gap:4px;margin-top:-7px}.rvt-n .rv-m{margin-top:0}
+.vsub{margin:2px 0 0 25px}
+.vday{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin-top:2px;font-size:13px;line-height:19px;color:var(--g-600)}
+.vday .fsel>button{height:28px;min-width:0;padding:0 8px;gap:6px;font-size:13px}
+.fsel.vd .fmenu{min-width:100px}.fsel.vd .fmenu .opt{white-space:nowrap}
+.vsub .cred{margin-top:8px}
+@media(max-width:480px){
+  .rvt-hd{flex-wrap:wrap;gap:2px 12px}
+  table.rvt,.rvt tbody{display:block}
+  .rvt colgroup,.rvt thead{display:none}
+  .rvt tbody tr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;align-items:baseline;padding:10px 14px;border-bottom:1px solid var(--g-200)}
+  .rvt tbody tr:last-child{border-bottom:0}
+  .rvt tbody th,.rvt tbody td{display:block;padding:0;border:0}
+  .rvt tbody td.rw{grid-column:1 / -1}
+  .rvt .fsel{width:100%}.rvt .fsel>button,.rvt .fsel.ca>button{width:100%;min-width:0}
+}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -412,7 +440,7 @@ body.mopen #toast{bottom:auto;top:50px}
       <option value="credits">1,000 verification credits left</option>
       <option value="fail">Import fails (connection drops)</option>
       <option value="busy">Another import is running</option>
-      <option value="quota">Limit reached during import</option>
+      <option value="full">No prospects left on the plan</option>
     </select></label>
   <span class="step" id="pstep">entry</span>
   <button type="button" id="noteBtn" onclick="toggleNotes()">Show what changed</button>
@@ -573,7 +601,7 @@ G.empty2 = Object.assign({}, G.empty, {key:'empty2', count:90});
 /* One fixed name per error. The download's error column uses these exact words,
    so the on-screen reasons and the filter in the user's sheet match. */
 var ERR = {at:'Email missing @', empty:'Email empty', multi:'More than one email', over:'Over plan limit',
-           other:'In another sequence', same:'Already in this sequence', bounce:'Email bounced before'};
+           other:'In another sequence', same:'Already in this sequence', bounce:'Email bounced before', part:'Email incomplete'};
 /* Import into a sequence (production: same dialog, posts to /contacts/sequence-async/:stepId).
    Production adds prospects already in the list to the step under every After Import option;
    the admin setting "Allow adding duplicate prospects in multiple sequences" turns some away. */
@@ -586,7 +614,7 @@ function stp(){ return SEQ.steps[S.step||0]; }
 /* Of the rows already in the list, how many the sequence turns away. Illustrative counts. */
 var SEQ_DNC=12;
 function seqOut(){ var ex=existN(); return (isSeq() && ex)? {other:40, same:12, bounce:5, unsub:3, all:60, file:45} : {other:0,same:0,bounce:0,unsub:0,all:0,file:0}; }
-var SHORT = {at:'email missing @', at2:'email missing @', empty:'email empty', empty2:'email empty', multi:'more than one email'};
+var SHORT = {at:'email missing @', at2:'email missing @', empty:'email empty', empty2:'email empty', multi:'more than one email', part:'email incomplete'};
 
 /* After Import: production's four options, labels and texts verbatim from
    map-fields/conflict-action.ts (webui f9425f2). Default is Add Missing Fields. */
@@ -594,18 +622,18 @@ var SHORT = {at:'email missing @', at2:'email missing @', empty:'email empty', e
    Skip Existing Prospects. Each option's text shows under its name, not in a hover tooltip. */
 var CA = [
   {k:'add',  label:'Fill empty fields',      text:'Empty fields take your file’s value. Filled fields stay as they are.',
-   fut:'will get their empty fields filled from your file'},
+   note:'Fill empty fields'},
   {k:'upsert', label:'Replace with your file', text:'Every field takes your file’s value. A blank cell clears it.',
-   fut:'will be updated from your file. A blank cell clears the existing value'},
-  {k:'over', label:'Update filled fields only', text:'Fields with a value take your file’s value. Empty fields stay empty.',
-   fut:'will have their filled-in fields updated from your file'},
+   note:'Replace with your file'},
+  {k:'over', label:'Update fields that have a value', text:'Fields with a value take your file’s value. Empty fields stay empty.',
+   note:'Update fields that have a value'},
   {k:'skip', label:'Leave unchanged',        text:'Nothing changes for these prospects.',
-   fut:'will be left unchanged'}
+   note:'Leave unchanged'}
 ];
 function ca(){ for(var i=0;i<CA.length;i++) if(CA[i].k===S.ca) return CA[i]; return CA[0]; }
 
 /* Account states, switched from the top bar. */
-var ROOM0 = 2500, CREDITS = {normal:25000, credits:1000};
+var QUOTA_ROOM = 1500, ROOM0 = 2500, CREDITS = {normal:25000, credits:1000};
 /* The download adds these two columns; a re-upload of that file must still find the mapping. */
 var OURS = ['row_number','error','how_to_fix'];
 
@@ -669,7 +697,7 @@ function fixedFile(job){
 /* ═══════════════════ state ═══════════════════ */
 var S = { screen:'entry', file:null, map:{}, auto:{}, touched:{}, restored:null,
           pick:null, q:'', verify:true, reason:null, prog:0, timer:null, jt:null, job:null, imported:false,
-          ca:'add', scen:'normal', room:ROOM0, ierr:null, importing:false, path:'list', step:0 };
+          ca:'add', scen:'normal', room:ROOM0, ierr:null, importing:false, path:'list', step:0, rv:'today' };
 
 /* Mapping memory, keyed on the file's header row. Survives one import to the
    next; only "Start over" clears it. */
@@ -687,11 +715,15 @@ function dupN(){ return sum(groups().filter(function(g){return g.sev==='dup';}))
 /* New prospects that fit the plan, and those that don't. Only new prospects count
    against the limit; rows already in the list never do (catalogue G03-066). */
 function limited(){ return S.scen==='limit'; }
+/* Why Upload refuses the file: the file's own fault, no prospects left on the plan, or this user's previous import
+   still running (production allows one at a time per user). All checked on upload, before any mapping. */
+var PLAN_PROSPECTS = 50000;
+function rej(){ return f() && (f().reject || (S.scen==='full' ? 'full' : S.scen==='busy' ? 'busy' : null)); }
 function fitN(){ var r=f().ready||0; return limited()? Math.min(r,S.room) : r; }
 function overN(){ return (f().ready||0) - fitN(); }
 function credits(){ return CREDITS[S.scen==='credits'?'credits':'normal']; }
 function creditShort(){ return S.verify && fitN() > credits(); }
-function setScen(v){ S.scen=v; S.room=ROOM0; S.ierr=null; if(S.screen!=='entry') render(); }
+function setScen(v){ if(S.busyT){ clearTimeout(S.busyT); S.busyT=null; } S.scen=v; S.room=ROOM0; S.ierr=null; if(S.screen!=='entry') render(); }
 function sum(a){ return a.reduce(function(t,g){return t+g.count;},0); }
 function mappedTo(field){ for(var c in S.map){ if(S.map[c]===field) return c; } return null; }
 function emailMapped(){ return !!mappedTo('Email'); }
@@ -706,12 +738,14 @@ var CRM = [
   ['Margaret Hamilton','margaret@mit.test','Director of Software','Completed','Intro Task','MIT'],
   ['Radia Perlman','radia@sun.test','Engineer','Active','Intro Task','Sun Microsystems']
 ];
-var CRMNEW=[];
+var CRMNEW=[], CRMFRESH=0;
+/* The rows an import added are tinted blue for a few seconds, then fade to the table's own look. */
 function drawCRM(extra){
   var out='';
-  if(extra!==undefined) CRMNEW=extra||[];
+  if(extra!==undefined){ CRMNEW=extra||[]; CRMFRESH=Date.now()+4000;
+    setTimeout(function(){ document.querySelectorAll('#crmrows tr.fresh').forEach(function(t){ t.classList.remove('fresh'); }); }, 4000); }
   CRMNEW.forEach(function(r){
-    out+='<tr style="background:var(--blue-50)"><td><strong>'+esc(r[0])+'</strong></td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><span class="bdg act">Active</span></td><td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td></tr>';
+    out+='<tr class="'+(Date.now()<CRMFRESH?'fresh':'')+'"><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><span class="bdg act">Active</span></td><td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td></tr>';
   });
   if(!S.onlyNew) CRM.forEach(function(r){
     out+='<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td><span class="bdg">'+esc(r[3])+'</span></td><td>'+esc(r[4])+'</td><td>'+esc(r[5])+'</td></tr>';
@@ -799,12 +833,12 @@ function openWizard(){ noteOpener(); $('addmenu').style.display='none'; S.file=n
 function openFromMenu(){ var d=S.draft; openWizard(); if(!d) return;
   S.file=d.file; S.map=d.map; S.auto=d.auto; S.touched=d.touched; S.restored=d.restored; S.ca=d.ca; S.step=d.step;
   go(d.screen); }
-function closeWizard(){ if(S.timer){clearInterval(S.timer);S.timer=null;}
-  if(S.file && f() && !f().reject && (S.screen==='map'||S.screen==='summary'||S.screen==='checking'))
+function closeWizard(){ if(S.timer){clearInterval(S.timer);S.timer=null;} if(S.busyT){clearTimeout(S.busyT);S.busyT=null;}
+  if(S.file && f() && !rej() && (S.screen==='map'||S.screen==='summary'||S.screen==='checking'))
     (function(k,prev){ MEM[k] = { map: JSON.parse(JSON.stringify(S.map)), name: f().name, ca:S.ca, confirmed: !!(prev && prev.confirmed) }; })(shapeKey(f().cols_list), MEM[shapeKey(f().cols_list)]);
   /* Cancel, Esc or close keeps the file and its mapping for the next open. An import or Start over clears it. */
   var cp=function(o){ return JSON.parse(JSON.stringify(o)); };
-  S.draft = (S.file && f() && !f().reject) ? { file:S.file, map:cp(S.map), auto:cp(S.auto), touched:cp(S.touched),
+  S.draft = (S.file && f() && !rej()) ? { file:S.file, map:cp(S.map), auto:cp(S.auto), touched:cp(S.touched),
     restored:S.restored, ca:S.ca, step:S.step, screen: S.screen==='upload' ? 'upload' : 'map' } : null;
   S.screen='entry'; S.shown=null; S.pick=null; S.q='';
   document.body.classList.remove('mopen');
@@ -813,7 +847,7 @@ function closeWizard(){ if(S.timer){clearInterval(S.timer);S.timer=null;}
 
 function pickFile(k){ S.det=false;
   S.file=k; S.map={}; S.auto={}; S.touched={}; S.restored=null; S.pick=null; S.q=''; S.ierr=null; S.tagsOpen=false; S.tagv=''; S.tags=[];
-  if(f().reject){ render(); focusId('dztry'); return; }
+  if(rej()){ render(); focusId('dztry'); return; }
   /* Only a rows-to-fix file (it carries our three columns) gets its mapping back,
      from the import it came from. Other files map as production does. */
   var cols=f().cols_list, ours=cols.some(function(c){ return OURS.indexOf(c)>-1; }), remembered=ours && MEM[shapeKey(cols)];
@@ -862,19 +896,6 @@ function clearMapping(){
   render();
 }
 function unset(c){ return S.map[c]==='Don’t import'; }
-/* Sequence import, Map Fields: fields the sequence's steps need that no column is mapped to.
-   Prospects move through every step, so this covers all steps, not only the one picked on Review.
-   A warning: Next stays enabled (D11). Shown in the one message slot at the top: red error, then this, then the grey match line. */
-function seqNeedsBanner(){
-  if(!isSeq()) return '';
-  var miss=SEQ.steps.filter(function(x){ return x.need && !mappedTo(x.need.field); });
-  if(!miss.length) return '';
-  var fields=miss.map(function(x){return x.need.field;}).join(' or ');
-  var nums=miss.map(function(x){return x.n;}), one=miss.length===1;
-  var steps=(one?'Step ':'Steps ')+(one?nums[0]:nums.slice(0,-1).join(', ')+' and '+nums[nums.length-1]);
-  return '<div class="bn bn-amb bn-1" role="status"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>'+
-    '<div>No column is mapped to '+fields+', which '+steps+' '+(one?'needs':'need')+'.</div></div>';
-}
 function todoCols(){ return f().cols_list.filter(function(c){ return unset(c) && !S.touched[c]; }); }
 
 /* The download is the loop-closer, so the prototype hands back a real file:
@@ -990,43 +1011,33 @@ function drawStrip(){
   /* The list refetches when the import finishes, so the user never reloads. This line says so,
      says what changed and where, and offers production's imported-file filter (what View List
      opens today). It stays while the user is on the list. */
-  var nNew = j.seq ? j.ready+j.upd : j.ready;
-  var lu = !nNew ? '' : '<div class="lu" role="status">'+
-    '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>'+
-    '<span><strong>List updated.</strong> '+n(nNew)+' '+(j.seq?'prospects added to Step '+j.step.n:'new prospects')+' from '+esc(j.name)+' are at the top.</span>'+
-    '<button class="lnkb" type="button" onclick="S.onlyNew=!S.onlyNew;drawCRM();drawStrip()">'+(S.onlyNew?'Show all prospects':'Show only these')+'</button></div>';
-  el.innerHTML = lu + '<div class="bn bn-blu xnote" style="margin:12px 24px">'+
+  /* No line above the table: the imported rows are tinted blue for a few seconds, which already says the list updated. */
+  el.innerHTML = '<div class="bn bn-blu xnote" style="margin:12px 24px">'+
     '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'+
     '<div><strong>Changed here.</strong> There is no fourth step any more. The old one restated Review&rsquo;s three numbers in the past tense and offered four buttons. Every row was checked before you committed, so the dialog closes and the list itself is the confirmation. Today the list only changes on a reload; here it refreshes when the import finishes and the line above says so. The toast says what happened and offers the download when rows are left; the bell and the email keep both.</div></div>';
 }
 /* What wasn't imported, said the same way in the toast and the bell. */
 
-/* Import can fail before anything is written. The dialog stays open, the
-   file and mapping stay, and the message sits beside the button that retries.
-   Catalogue G03-079/080/081 (failure), G03-041 (another import running). */
-var IERR = {
-  fail:'The connection dropped, so nothing was imported. Click Import again when you’re back online.',
-  quota:'Your plan’s limit was reached while importing, so nothing was imported.',
-  busy:'Another import is still running. You can import when it finishes.'
-};
+/* As production: the request failing keeps the dialog open and shows production's "Oops!" notification
+   (import-contacts-modal.tsx L174-L177). Another import running is refused on Upload instead. */
+var IERR = { fail:'Something went wrong. Please try after some time.' };
 function doImport(){
   if(S.importing) return;
-  if(S.scen==='busy') return;
-  if((S.scen==='fail'||S.scen==='quota') && !S.ierr){
+  if(S.scen==='fail'){
     S.importing=true; render();
-    setTimeout(function(){ S.importing=false; S.ierr=S.scen; render(); focusId('impbtn'); }, 1100);
+    setTimeout(function(){ S.importing=false; render(); focusId('impbtn');
+      toast('red', '<strong>Oops!</strong> '+IERR.fail); hideToast(6000); }, 1100);
     return;
   }
   var d=f(), fx=sum(fixG()), ov=overN(), fit=fitN();
   S.imported=true; S.ierr=null; S.onlyNew=false;
-  if(S.scen==='fail'||S.scen==='quota'){ S.scen='normal'; $('scen').value='normal'; }   // the retry goes through
   MEM[shapeKey(d.cols_list)] = { map: JSON.parse(JSON.stringify(S.map)), name: d.name, ca:S.ca, confirmed:true };
   if(limited()) S.room = Math.max(0, S.room-fit);
   var so=seqOut();
   S.job = { key:S.file, name:d.name, rows:d.rows, ready:fit, upd:existN()-so.all, ca:ca(),
             seq:isSeq(), step:stp(), notAdded:so.all, inFile:so.file,
             fix:fx, over:ov, left:fx+ov, done:0, running:true };
-  closeWizard(); S.draft=null;   // imported: the next open starts fresh
+  S.vd=null; closeWizard(); S.draft=null;   // imported: the next open starts fresh
   drawStrip();
 
   if(S.jt) clearInterval(S.jt);
@@ -1053,7 +1064,6 @@ function finishImport(){
   var updW = (j.ca && j.ca.k==='skip') ? 'left unchanged' : 'updated';
   var rest = Math.max(0, j.rows - imp - inCsv);
   var dlb = '<button class="lnkb" type="button" onclick="dl(\''+j.key+'\','+j.over+')">Download CSV</button>';
-  var upb = '<button class="lnkb" type="button" onclick="elsewhere(\'Settings › Billing › Upgrade plan\')">Upgrade plan</button>';
   $('notifdot').style.display='block'; $('bellbtn').setAttribute('aria-label','Notifications, 1 new');
   /* The bell, as production today (atoms/notification/notification.tsx, ProspectImportAsync): purple badge with
      the user icon, title "Prospect import is completed", file name cut at 15 characters, sequence at 25, values
@@ -1073,22 +1083,15 @@ function finishImport(){
     '<div class="ntime">Just now</div></div>'+
     '<button class="nact" type="button" onclick="$(\'notif\').classList.remove(\'show\')">View List</button>';
 
-  /* One toast says what happened. Amber with the download while rows are left (and Upgrade plan
-     when rows are over the limit); green only when nothing is left. */
   var said = j.seq
     ? '<strong>'+n(imp)+' added to Step '+j.step.n+'.</strong>'
     : '<strong>'+(j.ready||!j.upd ? n(j.ready)+' added'+(j.upd?', ':'') : '')+(j.upd? n(j.upd)+' '+updW : '')+'.</strong>';
   var parts=[];
   if(toFix) parts.push(n(toFix)+' row'+(toFix===1?'':'s')+' to fix');
   if(j.over) parts.push(n(j.over)+' over your plan’s limit');
-  if(inCsv){
-    /* The links wrap as one group, so a line never starts with the separator. */
-    toast('amber', said+' '+parts.join(', ')+'. <span class="tlk">'+(j.over? upb+'<span aria-hidden="true"> · </span>' : '')+dlb+'</span>');
-  } else if(j.notAdded){
-    toast('amber', said+' '+n(j.notAdded)+' not added.'); hideToast(8000);
-  } else {
-    toast('green', said); hideToast(4500);
-  }
+  /* Review already showed every row that won't be added, with its download, so the toast only says what
+     went in. The bell keeps the full count and the download. */
+  toast('green', said); hideToast(4500);
 }
 
 /* ═══════════════════ screens ═══════════════════ */
@@ -1102,8 +1105,8 @@ function steps(cur){
   });
   return '<div class="m-steps">'+out.join(ch)+'</div>';
 }
-function hd(){ return '<div class="m-hd"><span class="t" id="mtitle">Import Prospects</span>'+
-  '<button class="btn btn-g" type="button" onclick="closeWizard()" aria-label="Close">'+
+function hd(off){ return '<div class="m-hd"><span class="t" id="mtitle">Import Prospects</span>'+
+  '<button class="btn btn-g" type="button" '+(off?'disabled ':'onclick="closeWizard()" ')+'aria-label="Close">'+
   '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button></div>'; }
 
 function scUpload(){
@@ -1123,7 +1126,7 @@ function scUpload(){
       '<select class="chip" aria-label="Other rejected files" onchange="if(this.value)pickFile(this.value)"><option value="">Other rejected files…</option>'+
       Object.keys(FILES).filter(function(k){return FILES[k].more;}).map(function(k){ return '<option value="'+k+'">'+({type:'Wrong file type',size:'Over 95 MB',rows:'Over 100,000 rows',cols:'Over 120 columns',empty:'No prospects',blank:'Columns with no name',sep:'Mixed separators',utf:'Not UTF-8',read:'Can’t be read'})[FILES[k].reject]+'</option>'; }).join('')+'</select>'+
       '</div></div></div>';
-  } else if(f().reject){
+  } else if(rej()){
     /* Rejected on Upload: centred like every other Upload state, and the drop zone
        stays live for the fixed file. Copy says only what the check knows: pre-select.tsx knows the
        extension and limits, select-file.tsx only that headers repeat, never which or where. */
@@ -1139,8 +1142,11 @@ function scUpload(){
       blank:{t:'Some columns have no name', fix:'Every column needs a name in the first row. Name the empty ones, or delete those columns.'},
       sep:{t:'The header row mixes separators', fix:'Use one separator throughout, or put quotes around headers that contain a comma.'},
       utf:{t:'This file isn’t saved as UTF‑8', fix:XL},
-      read:{t:'We couldn’t read this file', fix:'If it’s open in Excel or still syncing, close it or wait, then try again.'}
-    }[f().reject];
+      read:{t:'We couldn’t read this file', fix:'If it’s open in Excel or still syncing, close it or wait, then try again.'},
+      full:{t:'Your plan’s prospect limit is reached', fix:'All '+n(PLAN_PROSPECTS)+' prospects your plan allows are in use.'},
+      busy:{t:'Your previous import is still running', fix:'Upload this file again once it finishes.'}
+    }[rej()];
+    var isFull = rej()==='full';
     /* Rejected: the error lives inside the drop zone itself (19 Nov): error icon, the error,
        the file, the hint, and Try again. The zone still takes a dropped file. */
     var ico='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>';
@@ -1154,9 +1160,13 @@ function scUpload(){
       '<span class="dz-ic">'+AL+'</span>'+
       '<div role="alert" class="dz-msg"><span class="dz-fn2" title="'+nm+'">'+FILE+'<span>'+nm+'</span></span>'+
       '<div class="dz-t" id="upwhy">'+R.t+'</div><div class="dz-fix">'+R.fix+'</div></div>'+
-      '<button class="btn btn-g dz-btn" type="button" id="dztry" onclick="S.file=null;render()">'+UP+'Try again</button></div>'+
+      (isFull
+        /* Nothing on this plan can take the file, so the one way on is a bigger plan; another file would fail the same way. */
+        ? '<button class="btn btn-p dz-btn" type="button" id="dztry" onclick="elsewhere(\'Settings › Billing › Upgrade plan\')">Upgrade plan</button></div>'
+        : '<button class="btn btn-g dz-btn" type="button" id="dztry" onclick="S.file=null;render()">'+UP+'Try again</button></div>')+
       '<div class="bn bn-blu xnote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'+
-      '<div><strong>Changed here.</strong> Today a rejected file gets a 3-second toast ("The file type you are trying to upload is not supported." or "Import prospect CSV failed") and, for some checks, an empty "Oops!" as well. The reason, the file and the fix now sit inside the drop zone itself, with Try again; the zone still takes the fixed file. Catalogue G03-059, G03-060.</div></div>';
+      (rej()==='busy' ? '<div><strong>Changed here.</strong> Today a second import is refused only at Import, after mapping, and the server’s refusal shows as a green “Prospect Import already in progress” toast that reads like success. Now the file is refused here, on upload.</div></div>' : isFull ? '<div><strong>Changed here.</strong> Today the Prospects page refuses Import via CSV with a modal when no prospects are left, and a sequence import refuses only at Import, after mapping. Now every import refuses the file here, on upload, before any mapping, with Upgrade plan as the one way on.</div></div>' :
+      '<div><strong>Changed here.</strong> Today a rejected file gets a 3-second toast ("The file type you are trying to upload is not supported." or "Import prospect CSV failed") and, for some checks, an empty "Oops!" as well. The reason, the file and the fix now sit inside the drop zone itself, with Try again; the zone still takes the fixed file. Catalogue G03-059, G03-060.</div></div>');
   } else {
     var d=f();
     /* File preview: the file is one line and its first rows sit under it,
@@ -1175,7 +1185,7 @@ function scUpload(){
   return hd()+steps('upload')+'<div class="rule"></div><div class="m-bd">'+body+'</div><div class="rule"></div>'+
     '<div class="m-ft"><button class="ftlink" type="button" onclick="sampleCsv()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Try sample file</button><span class="sp"></span>'+
     '<button class="btn btn-g" type="button" onclick="closeWizard()">Cancel</button>'+
-    '<button class="btn btn-p" type="button" '+(S.file&&!f().reject?'onclick="go(\'map\')"':'aria-disabled="true" aria-describedby="upwhy"')+'>Next</button></div>';
+    '<button class="btn btn-p" type="button" '+(S.file&&!rej()?'onclick="go(\'map\')"':'aria-disabled="true" aria-describedby="upwhy"')+'>Next</button></div>';
 }
 
 function fpick(col,ix){
@@ -1184,7 +1194,7 @@ function fpick(col,ix){
   var cid = col.replace(/'/g,"\\'");
   var out = '<div class="fpick'+(set?' set':(S.touched[col]?'':' need'))+'">'+
     '<button type="button" id="fp'+ix+'" aria-label="'+esc('Field for '+col+': '+(set?cur:(S.touched[col]?'Don’t import':'not set')))+'" aria-haspopup="listbox" aria-expanded="'+open+'" onclick="openPick(\''+cid+'\','+ix+')">'+
-    '<span class="v">'+esc(set?cur:(S.touched[col]?'Don’t import':'Select field'))+'</span>'+
+    '<span class="v">'+esc(set?cur:(S.touched[col]?'Don’t import':'Select Field'))+'</span>'+(set?'<span class="clr-sp" aria-hidden="true"></span>':'')+
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>';
   if(open){
     out += '<div class="fmenu">'+
@@ -1198,29 +1208,32 @@ function fpick(col,ix){
         : '<div class="none">No field matches “'+esc(S.q)+'”.</div>')+
       '</div><button class="fm-new" type="button" id="fmnew" onclick="event.stopPropagation();openCFM(\''+cid+'\','+ix+')">+ Create custom field</button></div>';
   }
+  /* Clear: a cross inside the select, beside the chevron. It clears the field (the column becomes Don't import);
+     it does not remove the row. Production has a trash icon outside the select. */
+  if(set) out += '<button class="fclr" type="button" id="mx'+ix+'" aria-label="Clear field for '+esc(col)+'" onclick="event.stopPropagation();clearField(\''+cid+'\','+ix+')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>';
   out += '</div>';
-  /* Remove: a cross on the right of a mapped field, as the meeting asked (production has a trash icon on the left). */
-  out += set ? '<button class="mx" type="button" id="mx'+ix+'" aria-label="Remove field from '+esc(col)+'" onclick="clearField(\''+cid+'\','+ix+')"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>'
-             : '<span class="mx-sp" aria-hidden="true"></span>';
   return '<div class="fcell">'+out+'</div>';
 }
 /* Footer selects (Import into, After Import), production's Select: one open at a time in S.fsel. */
 function fsel(id,bid,opts,cur){ var open=S.fsel===id, c=opts.filter(function(o){ return o.k===cur; })[0]||opts[0];
-  var out='<div class="fsel '+id+'"><button type="button" id="'+bid+'" aria-haspopup="listbox" aria-expanded="'+open+'" onclick="openFsel(\''+id+'\')"><span class="v">'+esc(c.label)+'</span>'+
+  var out='<div class="fsel '+id+'"><button type="button" id="'+bid+'" aria-haspopup="listbox" aria-expanded="'+open+'" '+(S.importing?'disabled':'onclick="openFsel(\''+id+'\')"')+'><span class="v">'+esc(c.label)+'</span>'+
     '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></button>';
   if(open) out+='<div class="fmenu"><div class="list" role="listbox" aria-labelledby="'+bid+'">'+opts.map(function(o){
     var tid='ot-'+id+'-'+o.k;
     return '<button type="button" role="option" aria-selected="'+(o.k===c.k)+'" class="opt'+(o.k===c.k?' on':'')+(S.fselTip===o.k?' tipon':'')+'"'+(o.text?' aria-describedby="'+tid+'"':'')+
       ' onclick="pickFsel(\''+id+'\',\''+o.k+'\')" onkeydown="fselKey(event)"><span class="ol">'+esc(o.label)+'</span>'+(o.text?'<span class="od" id="'+tid+'">'+esc(o.text)+'</span>':'')+'</button>'; }).join('')+'</div></div>';
   return out+'</div>'; }
-function fselBtn(id){ return id==='ca'?'cafield':'stepsel'; }
+/* The grey sentence after the select, only for the option that has a consequence worth saying. */
+function caNote(){ return S.ca==='upsert' ? '<span class="cano">A blank cell clears the field.</span>' : ''; }
+function fselBtn(id){ return id==='ca'?'cafield':id==='vd'?'vdfield':'stepsel'; }
 function openFsel(id){ var was=S.fsel===id; S.fsel=was?null:id; S.fselTip=null; S.pick=null; render();
   if(was){ focusId(fselBtn(id)); return; }
   flipMenu(); placeTips(); var on=document.querySelector('.fsel .opt.on'); if(on) on.focus(); }
-function pickFsel(id,k){ if(id==='ca') S.ca=k; else S.step=+k; S.fsel=null; S.fselTip=null; render(); focusId(fselBtn(id)); }
+function pickFsel(id,k){ if(id==='ca') S.ca=k; else if(id==='vd') S.vd=k; else S.step=+k; S.fsel=null; S.fselTip=null; render(); focusId(fselBtn(id)); }
 /* Tooltips sit to the right of the list, as production; on the left when the dialog has no room. */
 function placeTips(){ var mn=document.querySelector('.fsel .fmenu'), md=$('modal'); if(!mn) return;
-  if(mn.getBoundingClientRect().right+256 > md.getBoundingClientRect().right-8) mn.classList.add('tl'); }
+  var tp=mn.querySelector('.otip'), need=(tp? tp.offsetWidth : 240)+16;
+  if(mn.getBoundingClientRect().right+need > md.getBoundingClientRect().right-8) mn.classList.add('tl'); }
 function fselKey(e){
   var opts=[].slice.call(document.querySelectorAll('.fsel .opt')), i=opts.indexOf(document.activeElement);
   if(e.key==='ArrowDown'){ e.preventDefault(); (opts[i+1]||opts[0]).focus(); }
@@ -1292,7 +1305,7 @@ function scMap(){
       '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>'+
       '<div style="flex:1">Mapping restored from your import of '+esc(S.restored)+'. <button class="btn btn-l" type="button" onclick="clearMapping()" style="padding:0;font-size:inherit;line-height:inherit;height:auto;min-height:0;display:inline;vertical-align:baseline">Clear and map again</button></div></div>';
   }
-  /* No matched-count line: the unmatched selects carry the highlight. */
+  /* No matched-count line; unmatched selects show production's placeholder. */
 
   var warn = ok ? '' :
     '<div class="bn bn-red bn-1" role="alert"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg>'+
@@ -1301,19 +1314,16 @@ function scMap(){
       : '<div id="mapwhy">Map a column to Email to continue.</div></div>');
 
   var moved = '';
-  return hd()+steps('map')+'<div class="rule"></div><div class="m-bd">'+(ok?(seqNeedsBanner()||lead):warn)+moved+
+  return hd()+steps('map')+'<div class="rule"></div><div class="m-bd">'+(ok?lead:warn)+moved+
     '<div class="mtbl"><div class="hdlbl"><span style="flex:0 0 150px">Fields from file</span><span style="flex:1">Sample</span><span style="flex:0 0 220px">Field</span></div>'+
     '<div class="mrows">'+rows+'</div>'+
     /* Production's footer row inside the table (map-fields.tsx customFieldFooter), unchanged: Import into
        (sequence only), After Import with its (i), the four options with their text on hover. */
-    '<div class="mfoot">'+
-      (isSeq()? '<label class="mf-l" for="stepsel">Import into</label>'+
-        fsel('step','stepsel',SEQ.steps.map(function(x,i){ return {k:i,label:'Step '+x.n}; }),S.step||0) : '')+
-      '<label class="mf-l" for="cafield">Already in your list</label>'+
-      fsel('ca','cafield',CA,S.ca||'add')+
-    '</div></div>'+
+    (isSeq()? '<div class="mfoot"><label class="mf-l" for="stepsel">Import into</label>'+
+        fsel('step','stepsel',SEQ.steps.map(function(x,i){ return {k:i,label:'Step '+x.n}; }),S.step||0)+'</div>' : '')+
+    '</div>'+
     '<div class="bn bn-blu xnote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'+
-    '<div><strong>Changed here (23 Nov).</strong> Production’s After Import stays in the footer, labelled “Already in your list”, default first option. Its four options are renamed by what happens to prospects already in the list, and each one’s text sits under its name instead of on hover; the (i) that read “Please select the action to perform” is gone. Review says what happens to them in a grey note beside the count; it doesn’t ask again.</div></div>'+
+    '<div><strong>Changed here.</strong> The “Already in your list” choice is no longer in the table footer. It moves to Review, beside the count of prospects already in your list, where you can see how many it affects. A sequence import keeps “Import into”.</div></div>'+
     '<div class="bn bn-blu xnote"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#1E3A8A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>'+
     '<div><strong>Changed here.</strong> Verified live on 8 Sep: today <span class="mono">company_name</span>, <span class="mono">title</span> and <span class="mono">linkedin_url</span> all arrive unmapped, the field list is a long scroll with truncated labels and no working search, and re-importing the identical file a minute later loses every choice you made. One sample value per column, as production, and <strong>no validity ticks</strong> &ndash; nothing has been checked yet, so nothing claims it has.</div></div>'+
     '</div><div class="rule"></div>'+
@@ -1323,16 +1333,24 @@ function scMap(){
     (S.cfm? cfmHtml() : '');
 }
 
+/* Review and Import: one table (the reviewer's mock). Rows | Count | What happens, one row per outcome of the
+   file, a row with a count of 0 left out. The headline says what will be added; the total sits beside it. The
+   choice for rows already in the list sits on that row. Tags and Verification under the table. */
+var VD = [ {k:'7',label:'7 days'}, {k:'15',label:'15 days'}, {k:'30',label:'30 days'}, {k:'60',label:'60 days'}, {k:'90',label:'90 days'} ];
+function rvTable(rows){
+  return '<table class="rvt"><colgroup><col class="c1"><col class="c2"><col></colgroup>'+
+    '<thead><tr><th scope="col">Rows</th><th scope="col">Count</th><th scope="col">What happens</th></tr></thead><tbody>'+
+    rows.map(function(r){ return '<tr'+(r.red?' class="red"':'')+'><th scope="row"'+(r.lid?' id="'+r.lid+'"':'')+'>'+r.l+'</th><td class="rn">'+r.v+'</td><td class="rw">'+r.w+'</td></tr>'; }).join('')+
+    '</tbody></table>';
+}
+
 function scChecking(){
-  var d=f();
-  /* Checking happens in the card the result lands in (19 Nov): spinner badge, rows counted so far,
-     a spinner where each count will appear. Footer as on Review, Import waits. */
-  var SPr='<span class="pc-sp" aria-hidden="true"></span>';
-  var g1=isSeq()? ['Added to Step '+stp().n] : ['New prospects','Already in your list'], g2=isSeq()? ['Repeated rows','Won’t be added','Rows to fix'] : ['Repeated rows','Rows to fix'];
-  var rw=function(l){ return '<div class="rc-r"><span class="rc-l">'+l+'</span><span class="rc-v">'+SPr+'</span></div>'; };
-  return hd()+steps('review')+'<div class="rule"></div><div class="m-bd"><div class="rc" role="status" aria-live="polite">'+
-    '<div class="rc-h"><span class="rc-b pc-bw">'+SPr+'</span><div><div class="pc-t">Reviewing rows</div><div class="pc-s"><span id="pcount">0 of '+n(d.rows)+' rows</span></div></div></div>'+
-    '<div class="rc-g">'+g1.map(rw).join('')+'</div><div class="rc-g">'+g2.map(rw).join('')+'</div></div>'+
+  var d=f(), SPr='<span class="pc-sp" aria-hidden="true"></span>';
+  var labs = isSeq() ? ['New prospects','Already in your list','Duplicates in your file','Won’t be added','Rows with errors']
+                     : ['New prospects','Already in your list','Duplicates in your file','Rows with errors'];
+  return hd()+steps('review')+'<div class="rule"></div><div class="m-bd">'+
+    '<div class="rvt-hd"><div class="pc-t" role="status">Reviewing rows</div><div class="rvt-tot" id="pcount">0 of '+n(d.rows)+' rows</div></div>'+
+    rvTable(labs.map(function(l){ return {l:l, v:SPr, w:''}; }))+
     '<div class="bar" id="pchk" style="display:none"><i id="pfill"></i></div></div><div class="rule"></div>'+
     '<div class="m-ft"><span class="sp"></span><button class="btn btn-g" type="button" onclick="closeWizard()">Cancel</button><button class="btn btn-p" type="button" aria-disabled="true">Import</button></div>';
 }
@@ -1344,134 +1362,106 @@ function scSummary(){
     ic('<path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>','currentColor',13)+'Download CSV</button>'; };
   var none = (d.ready||0)===0;            // every row needs fixing
   var full = limited() && S.room===0 && !none;
-  var act = tfx+ov;                       // rows the user has to act on
-  var so = seqOut(), exIn = ex - so.all;  // sequence: existing prospects turned away, and those added
-  var added = fit + (isSeq()? exIn : 0), st = stp();
+  var so = seqOut(), exIn = ex - so.all, st = stp();   // sequence: existing prospects turned away, and those added
+  var added = fit + (isSeq()? exIn : 0);
+  var upd = S.ca==='skip'?0:ex;           // existing prospects the import updates
+  var away = so.all;                      // sequence: every prospect the step turns away (contact rules, not file errors)
+  var errN = tfx;                         // rows the file itself got wrong
+  /* One reason behind most rows usually means the wrong column is mapped to Email. */
+  var big=fixG().slice().sort(function(x,y){return y.count-x.count;})[0], dom=none && big && big.count/d.rows>0.5;
 
   /* ── 1. Headline: one sentence, what will happen. ── */
   var head = none ? 'None of the '+n(d.rows)+' rows can be imported'
     : full ? 'No new prospects can be added'
     : isSeq() ? (added? n(added)+' prospect'+(added===1?'':'s')+' will be added to Step '+st.n : 'No prospects will be added to Step '+st.n)
     : fit ? n(fit)+' new prospect'+(fit===1?'':'s')+' will be added' : 'No new prospects will be added';
-  /* Refined card: the total moves into the header as the line under the headline; rows sit in two groups
-     (what goes in, what doesn't) split by one hairline, no rule under every row; short meanings sit beside
-     the label in grey instead of behind (i); the one row that needs the user carries a Download link. */
-  function rCard(head){
-    var toFixN = tfx + (isSeq()? so.file : 0), g1=[], g2=[];
-    var exNote = {add:'empty fields filled', upsert:'every field updated', over:'filled-in fields updated', skip:'left unchanged'}[S.ca];
-    if(isSeq()){ if(added) g1.push(['Added to Step '+st.n, added, (exIn? n(exIn)+' already in your list · ':'')+n(SEQ_DNC)+' on Do Not Contact, won’t be emailed']); }
-    else { if(fit) g1.push(['New prospects', fit]); if(ex) g1.push(['Already in your list', ex, exNote]); }
-    if(ov) g2.push(['Over your plan’s limit', ov]);
-    if(du) g2.push(['Repeated rows', du, 'first one kept']);
-    if(isSeq() && away) g2.push(['Won’t be added', away, 'in this sequence or unsubscribed']);
-    if(toFixN) g2.push(['Rows to fix', toFixN, null, true]);
-    var row=function(x){ return '<div class="rc-r"><span class="rc-l">'+x[0]+(x[2]?'<span class="rc-n">'+x[2]+'</span>':'')+
-      (x[3]?'<button class="lnkb rc-dl" type="button" onclick="dl()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Download CSV</button>':'')+
-      '</span><span class="rc-v">'+n(x[1])+'</span></div>'; };
-    /* Green tick only when every row goes in and nothing needs the user; amber whenever rows are left to fix,
-       rows are over the plan's limit, or the plan is full (PRD §7: no success mark on an outcome with failures). */
-    var ok = !(act || full || (isSeq() && toFixN)) && (isSeq()? added>0 : (fit>0 || (ex>0 && S.ca!=='skip')));
-    var CHK= ok ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
-               : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>';
-    var hdr = '<div class="rc-h"><span class="rc-b'+(ok?'':' w')+'">'+CHK+'</span><div><div class="pc-t" id="rvh">'+head+'</div><div class="pc-s">'+n(d.rows)+' rows checked</div></div></div>';
-    return '<div class="rc">'+hdr+'<div class="rc-g">'+g1.map(row).join('')+'</div>'+(g2.length?'<div class="rc-g">'+g2.map(row).join('')+'</div>':'')+'</div>';
-  }
 
-  /* ── 2. Quiet grey lines: everything that needs nothing from the user. ──
-     The After Import option words the clause about prospects already in the list. */
-  var fut = ca().fut.replace(' from your file',''), cut = fut.indexOf('. ');
-  if(cut>0) fut = fut.slice(0,cut)+' ('+fut.charAt(cut+2).toLowerCase()+fut.slice(cut+3)+')';
-  var quiet=[], cl=[];
-  if(isSeq()){ if(exIn) cl.push(n(exIn)+' already in your list '+fut);
-    /* Do Not Contact (sequence and global lists): production adds them to the step marked blocked, so they
-       are inside the headline count but never emailed. Said here so the headline stays honest. */
-    if(added) cl.push(n(SEQ_DNC)+' are on your Do Not Contact list and won’t be emailed'); }
-  else if(ex) cl.push(n(ex)+' prospects already in your list '+fut);
-  if(du) cl.push(n(du)+' repeated rows skipped');
-  /* Sequence: prospects the step turns away that are not in the CSV (already in this sequence,
-     unsubscribed). Those the user can act on are counted once, in the red line, so the parts are disjoint. */
-  var away = so.all - so.file;
-  if(isSeq() && away) cl.push(n(away)+' won’t be added');
-  var clean = !none && !ex && !du && !act && !so.all && !(isSeq() && st.need);
-  /* One reason behind most rows usually means the wrong column is mapped to Email. */
-  var big=fixG().slice().sort(function(x,y){return y.count-x.count;})[0], dom=none && big && big.count/d.rows>0.5;
-  if(none){ if(dom) quiet.push(n(big.count)+' of '+n(d.rows)+' have the same problem, which often means the wrong column is mapped to Email. <button class="lnkb" type="button" onclick="go(\'map\')">Check the mapping</button>'); }
-  else quiet.push(n(d.rows)+' rows checked.'+(cl.length? ' '+cl.join(', ')+'.' : (clean? ' Every row is ready.' : '')));
+  /* ── 2. The table: what happens to every row of the file. ── */
+  var ks=fixG().map(function(g){ return g.key.replace(/2$/,''); }), why=[];
+  /* One plain reason, as the reviewer's mock: every file error is an email that is missing or not valid
+     (more than one address counts as not valid). The downloaded file carries the exact reason per row. */
+  if(ks.length) why.push('missing or invalid email');
+  var reasons = why[0]||'';
+  /* Won't be added (sequence): the contact rules that turn prospects away, in one sentence. */
+  var seqIn = so.same&&so.other ? 'already in this or another sequence' : so.same ? 'already in this sequence' : so.other ? 'already in another sequence' : '';
+  var awayW = [seqIn, so.unsub?'unsubscribed':'', so.bounce?'bounced before':''].filter(Boolean);
+  var awayTxt = 'Not added: '+(awayW.length>1 ? awayW.slice(0,-1).join(', ')+' or '+awayW[awayW.length-1] : (awayW[0]||''))+'.';
+  var rows=[];
+  if(fit) rows.push({l:'New prospects', v:n(fit), w: isSeq()? 'Added to Step '+st.n+'.'+(SEQ_DNC? ' '+n(SEQ_DNC)+' are blocked by Do Not Contact.' : '') : 'Added to your list.'});
+  var exShow = isSeq()? exIn : ex;
+  if(exShow>0) rows.push({l:'Already in your list', lid:'rv-ca', v:n(exShow),
+    w: fsel('ca','cafield',CA,S.ca||'add').replace('<button ','<button aria-labelledby="rv-ca cafield" ')+caNote()});
+  if(ov) rows.push({l:'Over your plan’s limit', v:n(ov),
+    w:'<span id="whyfull">Not imported. <button class="lnkb" type="button" onclick="elsewhere(\'Settings › Billing › Upgrade plan\')">Upgrade plan</button> to add them.</span>'});
+  if(du) rows.push({l:'Duplicates in your file', v:n(du), w:'Skipped. The first row with each email is kept.'});
+  if(isSeq() && away) rows.push({l:'Won’t be added', v:n(away), w:awayTxt});
+  if(errN) rows.push({l:'Rows with errors', v:n(errN), red:true,
+    w:'Not imported'+(reasons? ': '+reasons : '')+'.'+((none && !dom)? '' : ' <button class="lnkb" type="button" onclick="dl()">Download these rows</button> to fix and upload again.')});
+  body += '<div class="rvt-hd"><div class="pc-t" id="rvh">'+head+'</div><div class="rvt-tot" id="rvtot">'+n(d.rows)+' rows in your file</div></div>'+
+    (rows.length? rvTable(rows) : '');
+
+  /* ── 3. Quiet grey lines under the table: what a later step needs, and the likely cause when every row fails. ── */
+  var after=[];
+  if(isSeq() && added && !fit && SEQ_DNC) after.push(n(SEQ_DNC)+' are blocked by Do Not Contact.');
   /* What a step ahead needs: the rows still import. Unmapped fields are flagged on Map Fields instead. */
   if(isSeq() && added) SEQ.steps.slice(S.step||0).forEach(function(x){
     if(!x.need || !mappedTo(x.need.field)) return;
-    quiet.push(n(Math.round(added*0.3))+' prospects have no '+x.need.short+' for the Step '+x.n+' '+x.need.kind+'.');
+    after.push(n(Math.round(added*0.3))+' prospects have no '+x.need.short+' for the Step '+x.n+' '+x.need.kind+'.');
   });
-  /* Every Review but the all-to-fix one is the summary card; what a later step needs follows it in grey. */
-  var pc = !none;
-  if(pc) body += rCard(head)+quiet.slice(1).map(function(q){ return '<div class="rv-m rc-after">'+q+'</div>'; }).join('');
-  else body += '<div><div class="rv-h" id="rvh">'+head+'</div>'+quiet.map(function(q){ return '<div class="rv-m">'+q+'</div>'; }).join('')+'</div>';
+  if(none && dom) after.push(n(big.count)+' of '+n(d.rows)+' have the '+SHORT[big.key]+', which often means the wrong column is mapped to Email.');
+  if(after.length) body += '<div class="rvt-n">'+after.map(function(q){ return '<div class="rv-m">'+q+'</div>'; }).join('')+'</div>';
 
-  /* ── 3. One line per problem: dot, plain sentence, one link. Only rows that need the user.
-     Red: rows to fix, or an import that failed. Amber: the plan limit, credits, another import. ── */
-  var lines=[], line=function(tone,txt,links,id){
-    lines.push('<div class="it"><span class="dt '+tone+'"></span><span class="tx">'+(id?'<span id="'+id+'">'+txt+'</span>':txt)+(links||'')+'</span></div>'); };
-  var lk=function(lbl,js){ return '<button class="lnkb" type="button" onclick="'+js+'">'+lbl+'</button>'; };
-  var upL=lk('Upgrade plan','elsewhere(\'Settings › Billing › Upgrade plan\')');
-  if(S.ierr==='fail') line('fx', '<span role="alert">'+IERR.fail+'</span>');
-  if(S.ierr==='quota') line('am', '<span role="alert">'+IERR.quota+'</span>', upL);
-  if(S.scen==='busy' && !none) line('am', IERR.busy, lk('Check again','S.scen=\'normal\';$(\'scen\').value=\'normal\';render()'), 'whybusy');
-  /* Plan limit: only new prospects count (catalogue G03-066, G03-078). */
-  if(ov) line('am', full ? 'You’ve reached your plan’s prospect limit' : n(ov)+' new prospects are over your plan’s limit',
-      upL+(tfx? '' : lk('Download CSV','dl()')), 'whyfull');
-  var toFix = tfx + (isSeq()? so.file : 0);
-  if(toFix && !pc) line('fx', n(toFix)+' row'+(toFix===1?'':'s')+' to fix', none? '' : lk('Download CSV','dl()'));
+  /* ── 4. One line per problem: dot, plain sentence. Only what needs the user. ──
+     Only what needs the user. */
+  var lines=[], line=function(tone,txt,id){
+    lines.push('<div class="it"><span class="dt '+tone+'"></span><span class="tx">'+(id?'<span id="'+id+'">'+txt+'</span>':txt)+'</span></div>'); };
   if(lines.length) body += '<div class="rv-x">'+lines.join('')+'</div>';
 
-  /* ── 4. Options under a rule (19 Nov): Tags first, then Smart Verification as one switch with a low-key
-     (i) and Configure; the line under it says why to verify and the email verification credits it uses. ── */
+  /* ── 5. Tags, then Verification: one checkbox; the days it skips and the credits it uses sit under it. ── */
   if(!none && !full){
-    var chips=(S.tags||[]).map(function(t,i){ return '<span class="chip-t">'+esc(t)+'<button type="button" aria-label="Remove tag '+esc(t)+'" onclick="S.tags.splice('+i+',1);render();focusId(\'tagin\')">'+
+    var chips=(S.tags||[]).map(function(t,i){ return '<span class="chip-t">'+esc(t)+'<button type="button" aria-label="Remove tag '+esc(t)+'" '+(S.importing?'disabled':'onclick="S.tags.splice('+i+',1);render();focusId(\'tagin\')"')+'>'+
       '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></span>'; }).join('');
-    /* Options (19 Nov): the 8 Sep rows, as Hitesh picked: Tags with its box always there, then Verification
-       as one checkbox; the 15-day rule is stated, its days changed in settings; the credits line under it. */
     var vn=isSeq()?added:fit;
     var vsub = !S.verify
-      ? '<div class="sub"><div class="cred">No credits will be used. You can verify these from the prospect list later.</div></div>'
-      : creditShort()
-        ? '<div class="sub"><div class="cred short" id="whycr">You need up to <strong>'+n(vn)+'</strong> credits and have <strong>'+n(credits())+'</strong>. Add credits, or untick this to import now and verify later.</div>'+
-          '<div style="margin-top:7px"><button class="btn btn-g crb" type="button" onclick="elsewhere(\'the Add credits checkout, then returns here\')">Add credits</button></div></div>'
-        : '<div class="sub"><div class="cred">Up to <strong>'+n(vn)+'</strong> credits. You have '+n(credits())+'.</div></div>';
+      ? '<div class="vsub"><div class="cred">No credits will be used. You can verify these from the prospect list later.</div></div>'
+      : '<div class="vsub"><div class="vday"><span id="vdl">Skip addresses verified in the last</span>'+
+          fsel('vd','vdfield',VD,S.vd||'15').replace('<button ','<button aria-labelledby="vdl vdfield" ')+'</div>'+
+        (creditShort()
+          ? '<div class="cred short" id="whycr">You need up to <strong>'+n(vn)+'</strong> credits and have <strong>'+n(credits())+'</strong>. Add credits, or untick this to import now and verify later.</div>'+
+            '<div style="margin-top:7px"><button class="btn btn-g crb" type="button" onclick="elsewhere(\'the Add credits checkout, then returns here\')">Add credits</button></div>'
+          : '<div class="cred">Uses up to <strong>'+n(vn)+'</strong> of your '+n(credits())+' credits.</div>')+'</div>';
     body += '<div class="opts">'+
       '<div class="setr"><label class="k" for="tagin">Tags</label><div class="v"><div class="tgbox" onclick="focusId(\'tagin\')">'+chips+
-        '<input id="tagin" type="text" placeholder="'+((S.tags||[]).length?'Add another':'Add tags to categorize your prospects…')+'" value="'+esc(S.tagv||'')+'" oninput="S.tagv=this.value" onkeydown="tagKey(event)"></div></div></div>'+
+        '<input id="tagin" type="text" placeholder="'+((S.tags||[]).length?'Add another':'Add tags')+'" value="'+esc(S.tagv||'')+'"'+(S.importing?' disabled':'')+' oninput="S.tagv=this.value" onkeydown="tagKey(event)"></div></div></div>'+
       '<div class="setr"><div class="k vk">Verification</div><div class="v">'+
-        '<div class="ck"><input type="checkbox" id="vfy" aria-describedby="vfyh"'+(S.verify?' checked':'')+' onchange="S.verify=this.checked;render();focusId(\'vfy\')">'+
-        '<span><label class="t" for="vfy">Verify emails after import</label>'+
-        '<span class="sb" id="vfyh">Addresses already verified in the last 15 days are skipped. '+
-        '<button class="lnkb" type="button" onclick="elsewhere(\'Settings › Smart Verification (account owner and admins only)\')">Change the 15 days</button></span></span></div>'+
+        '<div class="ck"><input type="checkbox" id="vfy"'+(S.verify?' checked':'')+(S.importing?' disabled':'')+' onchange="S.verify=this.checked;render();focusId(\'vfy\')">'+
+        '<span><label class="t" for="vfy">Verify emails after import</label></span></div>'+
         vsub+'</div></div></div>';
   }
 
   body += '<div class="bn bn-blu xnote">'+
     ic('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>','#1E3A8A',17)+
-    '<div><strong>Changed here.</strong> One headline says what will happen. One grey line covers everything that needs nothing from you. Each problem is one line: a coloured dot, a plain sentence and one link (red to fix, amber for the plan limit or credits). Verify sits under the rule; tags open from a link.</div></div>';
+    '<div><strong>Changed here.</strong> Review is one table: every row of the file, how many, and what happens to them. A row with a count of 0 is left out. The choice for prospects already in your list sits on its row. The days to skip for verified addresses apply to this import only.</div></div>';
 
-  var blocked = creditShort() || S.scen==='busy';
+  var blocked = creditShort();
   /* The button names what the headline counts: new prospects. A file of only existing prospects says Update. */
-  var upd = S.ca==='skip'?0:ex;
-  var label = S.importing ? 'Importing…' : (S.ierr ? 'Import again' :
-              isSeq() ? 'Add '+n(added)+' to Step '+st.n :
+  var label = S.importing ? 'Importing…' : (isSeq() ? 'Add '+n(added)+' to Step '+st.n :
               fit ? 'Import '+n(fit)+' new prospect'+(fit===1?'':'s') : (upd ? 'Update '+n(upd)+' prospects' : 'Import'));
   if(isSeq() && !added) blocked = true;
   if(full && !upd) blocked = true;   // a full plan still lets rows already in the list be updated
   /* A blocked Import stays focusable and says why (aria-disabled plus the line that explains it). */
-  var why=[]; if(creditShort()) why.push('whycr'); if(S.scen==='busy') why.push('whybusy');
-  if(isSeq() && !added) why.push('rvh'); if(full && !upd && ov) why.push('whyfull');
-  var ft = '<div class="m-ft">'+
+  var why2=[]; if(creditShort()) why2.push('whycr');
+  if(isSeq() && !added) why2.push('rvh'); if(full && !upd && ov) why2.push('whyfull');
+  var ft = '<div class="m-ft stk">'+
     (none ? '<button class="ftlink" type="button" onclick="uploadFixedNow()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m17 8-5-5-5 5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg>Upload fixed file</button>' : '')+
     '<span class="sp"></span>'+
-    '<button class="btn btn-g" type="button" onclick="go(\'map\')">Back</button>'+
-    (none ? dlBtn()
-          : '<button class="btn btn-p" type="button" id="impbtn" '+(blocked||S.importing? 'aria-disabled="true"'+(why.length&&!S.importing?' aria-describedby="'+why.join(' ')+'"':'') : 'onclick="doImport()"')+'>'+label+'</button>')+'</div>';
+    (none && dom ? '' : '<button class="btn btn-g" type="button" '+(S.importing?'disabled':'onclick="go(\'map\')"')+'>Back</button>')+
+    (none ? (dom ? '<button class="btn btn-p" type="button" onclick="go(\'map\')">Change mapping</button>' : dlBtn())
+          : '<button class="btn btn-p" type="button" id="impbtn" '+(blocked||S.importing? 'aria-disabled="true"'+(why2.length&&!S.importing?' aria-describedby="'+why2.join(' ')+'"':'') : 'onclick="doImport()"')+'>'+label+'</button>')+'</div>';
 
-  return hd()+steps('review')+'<div class="rule"></div><div class="m-bd">'+body+'</div><div class="rule"></div>'+ft;
+  return hd(S.importing)+steps('review')+'<div class="rule"></div><div class="m-bd">'+body+'</div><div class="rule rs"></div>'+ft;
 }
+
 
 /* The preview table says it scrolls only when it does; the fade goes once the last column is in view. */
 function fitPv(){
@@ -1491,14 +1481,16 @@ function render(){
   m.classList.remove('wide');
   if(S.screen==='upload')   m.innerHTML=scUpload();
   if(S.screen==='map')      m.innerHTML=scMap();
-  if(S.screen==='checking') m.innerHTML=scChecking();
-  if(S.screen==='summary')  m.innerHTML=scSummary();
+  if(S.screen==='checking') m.innerHTML = scChecking();
+  if(S.screen==='summary')  m.innerHTML = scSummary();
   fitPv();
   /* The Review result is announced once on arrival, and again only when it changes (e.g. another step). */
+  /* Review's result is announced on arrival, and again when it changes: the headline, how many rows are in
+     the file, and any line that needs the user (credits short). */
   var say='';
-  if(S.screen==='summary') say=[].slice.call(m.querySelectorAll('.rv-h, .rv-m, .rv-x .tx')).map(function(el){
-    return [].slice.call(el.childNodes).filter(function(c){ return !(c.nodeType===1 && c.tagName==='BUTTON'); })
-      .map(function(c){ return c.textContent; }).join('').trim(); }).filter(Boolean).join(' ');
+  if(S.screen==='summary'){ var hl=$('rvh'), tot=$('rvtot');
+    say=[hl&&hl.textContent, tot&&tot.textContent].filter(Boolean).join('. ')+'.';
+    [].slice.call(m.querySelectorAll('.rv-x .tx')).forEach(function(el){ say+=' '+el.textContent.trim(); }); }
   if($('mlive').textContent!==say) $('mlive').textContent=say;
   $('pstep').textContent=S.screen;
   if(S.shown!==S.screen){ S.shown=S.screen; var t=$('mtitle'); if(t){ t.tabIndex=-1; t.focus(); } }
@@ -1507,7 +1499,7 @@ function render(){
 /* Escape closes an open list first, then the dialog. Tab stays inside the dialog. */
 document.addEventListener('keydown',function(e){
   if(!$('scrim').classList.contains('show')) return;
-  if(e.key==='Escape'){ if(S.cfm){ cfmClose(); return; } if(S.fsel){ var fid=S.fsel; S.fsel=null; render(); focusId(fselBtn(fid)); return; } if(S.pick){ var ix=S.pickIx; S.pick=null; S.q=''; render(); focusId('fp'+ix); } else closeWizard(); return; }
+  if(e.key==='Escape'){ if(S.importing) return; if(S.cfm){ cfmClose(); return; } if(S.fsel){ var fid=S.fsel; S.fsel=null; render(); focusId(fselBtn(fid)); return; } if(S.pick){ var ix=S.pickIx; S.pick=null; S.q=''; render(); focusId('fp'+ix); } else closeWizard(); return; }
   if(e.key!=='Tab') return;
   var fs=[].slice.call($('modal').querySelectorAll('button:not([disabled]),input,select,[tabindex="0"]'));
   if(!fs.length) return;

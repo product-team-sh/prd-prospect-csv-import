@@ -117,10 +117,28 @@
   "page": false
  },
  {
+  "sec": "Upload: rejected files",
+  "id": "u14",
+  "title": "Prospect limit reached",
+  "cap": "No prospects left on the plan: any file is refused on upload; Upgrade plan is the one way on",
+  "file": "u14.png",
+  "phone": false,
+  "page": false
+ },
+ {
+  "sec": "Upload: rejected files",
+  "id": "u15",
+  "title": "Previous import still running",
+  "cap": "One import per user at a time, as production; checked on upload instead of at Import",
+  "file": "u15.png",
+  "phone": false,
+  "page": false
+ },
+ {
   "sec": "Map Fields",
   "id": "m01",
   "title": "Columns to set",
-  "cap": "Production table; unmatched selects amber; a cross removes a field",
+  "cap": "Production table; unmatched selects show a grey “Select Field”; a cross inside the select clears a field",
   "file": "m01.png",
   "phone": false,
   "page": false
@@ -180,55 +198,10 @@
   "page": false
  },
  {
-  "sec": "Map Fields",
-  "id": "m08",
-  "title": "Already in your list: Replace with your file",
-  "cap": "Production’s footer; options named by outcome, each one’s text under its name",
-  "file": "m08.png",
-  "phone": false,
-  "page": false
- },
- {
-  "sec": "Map Fields",
-  "id": "m09",
-  "title": "Already in your list: Update filled fields only",
-  "cap": "Production’s footer; options named by outcome, each one’s text under its name",
-  "file": "m09.png",
-  "phone": false,
-  "page": false
- },
- {
-  "sec": "Map Fields",
-  "id": "m10",
-  "title": "Already in your list: Leave unchanged",
-  "cap": "Production’s footer; options named by outcome, each one’s text under its name",
-  "file": "m10.png",
-  "phone": false,
-  "page": false
- },
- {
-  "sec": "Map Fields",
-  "id": "m11",
-  "title": "Sequence: no phone or LinkedIn column",
-  "cap": "Warned while mapping, for every step; Next stays enabled",
-  "file": "m11.png",
-  "phone": false,
-  "page": false
- },
- {
-  "sec": "Map Fields",
-  "id": "m12",
-  "title": "Sequence: phone mapped, LinkedIn missing",
-  "cap": "The warning names only what is still missing",
-  "file": "m12.png",
-  "phone": false,
-  "page": false
- },
- {
   "sec": "Checking",
   "id": "c01",
   "title": "Checking every row",
-  "cap": "Inside the summary card: rows counted so far, a spinner where each count lands",
+  "cap": "Same heading and table as Review: rows counted so far, a spinner where each count will appear",
   "file": "c01.png",
   "phone": false,
   "page": false
@@ -237,7 +210,7 @@
   "sec": "Review and Import",
   "id": "r01",
   "title": "Review",
-  "cap": "Summary card: what goes in, what does not, Download CSV on Rows to fix; Tags and Verification under it",
+  "cap": "One table: New prospects, Already in your list, Duplicates in your file, Rows with errors; Download these rows on the red row; Tags and Verification under it",
   "file": "r01.png",
   "phone": false,
   "page": false
@@ -246,7 +219,7 @@
   "sec": "Review and Import",
   "id": "r02",
   "title": "Clean file",
-  "cap": "The card with one row; nothing needs the user",
+  "cap": "The table with one row; nothing needs the user",
   "file": "r02.png",
   "phone": false,
   "page": false
@@ -255,7 +228,7 @@
   "sec": "Review and Import",
   "id": "r03",
   "title": "Already in your list: Replace with your file",
-  "cap": "The note beside Already in your list follows the option chosen on Map Fields",
+  "cap": "The choice sits in What happens on its row; each option’s text under its name",
   "file": "r03.png",
   "phone": false,
   "page": false
@@ -263,8 +236,8 @@
  {
   "sec": "Review and Import",
   "id": "r04",
-  "title": "Already in your list: Update filled fields only",
-  "cap": "The note beside Already in your list follows the option chosen on Map Fields",
+  "title": "Already in your list: Update fields that have a value",
+  "cap": "The choice sits in What happens on its row; each option’s text under its name",
   "file": "r04.png",
   "phone": false,
   "page": false
@@ -273,7 +246,7 @@
   "sec": "Review and Import",
   "id": "r05",
   "title": "Already in your list: Leave unchanged",
-  "cap": "The note beside Already in your list follows the option chosen on Map Fields",
+  "cap": "The choice sits in What happens on its row; each option’s text under its name",
   "file": "r05.png",
   "phone": false,
   "page": false
@@ -282,7 +255,7 @@
   "sec": "Review and Import",
   "id": "r06",
   "title": "Over the plan limit",
-  "cap": "Its own row in the card; amber line with Upgrade plan",
+  "cap": "Its own row, Over your plan’s limit, with Upgrade plan in the sentence",
   "file": "r06.png",
   "phone": false,
   "page": false
@@ -291,7 +264,7 @@
   "sec": "Review and Import",
   "id": "r07",
   "title": "Plan full",
-  "cap": "Amber badge; No new prospects can be added; Upgrade plan",
+  "cap": "No new prospects can be added; Over your plan’s limit on its own row; rows already in the list can still be updated",
   "file": "r07.png",
   "phone": false,
   "page": false
@@ -302,15 +275,6 @@
   "title": "Not enough credits",
   "cap": "The credits line turns amber with Add credits; Import disabled",
   "file": "r08.png",
-  "phone": false,
-  "page": false
- },
- {
-  "sec": "Review and Import",
-  "id": "r09",
-  "title": "Another import running",
-  "cap": "Amber line on arrival, Check again; Import disabled",
-  "file": "r09.png",
   "phone": false,
   "page": false
  },
@@ -327,25 +291,16 @@
   "sec": "Review and Import",
   "id": "r11",
   "title": "Import failed",
-  "cap": "Red line; dialog stays; Import again",
+  "cap": "As production: the dialog stays on Review; the “Oops!” error shows",
   "file": "r11.png",
   "phone": false,
-  "page": false
- },
- {
-  "sec": "Review and Import",
-  "id": "r12",
-  "title": "Limit reached during import",
-  "cap": "Amber line, Upgrade plan; nothing imported; file and mapping kept",
-  "file": "r12.png",
-  "phone": false,
-  "page": false
+  "page": true
  },
  {
   "sec": "Review and Import",
   "id": "r13",
   "title": "Every row fails",
-  "cap": "Headline says none; Download CSV is primary; Upload fixed file; check the mapping",
+  "cap": "One row, Rows with errors; when one reason covers most rows the primary button is Change mapping, otherwise Download CSV",
   "file": "r13.png",
   "phone": false,
   "page": false
@@ -363,7 +318,7 @@
   "sec": "Import into a sequence",
   "id": "s01",
   "title": "Into an email step",
-  "cap": "Added to Step 1 with who is already in the list and on Do Not Contact; who is not added",
+  "cap": "New prospects added to Step 1 with who is on Do Not Contact; who is already in the list; who is not added",
   "file": "s01.png",
   "phone": false,
   "page": false
@@ -372,7 +327,7 @@
   "sec": "Import into a sequence",
   "id": "s02",
   "title": "Into a call step, some phones empty",
-  "cap": "Phone mapped; a grey line under the card counts prospects without a phone",
+  "cap": "Phone mapped; a grey line under the table counts prospects without a phone",
   "file": "s02.png",
   "phone": false,
   "page": false
@@ -381,7 +336,7 @@
   "sec": "Import into a sequence",
   "id": "s03",
   "title": "Into a LinkedIn step, some URLs empty",
-  "cap": "A grey line under the card for missing LinkedIn URLs",
+  "cap": "A grey line under the table for missing LinkedIn URLs",
   "file": "s03.png",
   "phone": false,
   "page": false
@@ -390,7 +345,7 @@
   "sec": "Import into a sequence",
   "id": "s05",
   "title": "After a sequence import",
-  "cap": "The Prospects tab refreshed and says so; amber toast with the download",
+  "cap": "New rows tinted blue for a few seconds; a green toast says only what was added",
   "file": "s05.png",
   "phone": false,
   "page": true
@@ -417,7 +372,7 @@
   "sec": "After Import",
   "id": "a02",
   "title": "Finished, rows to fix",
-  "cap": "The list refreshed and says so; one amber toast with the download",
+  "cap": "Review already showed the rows to fix, so the green toast says only what went in",
   "file": "a02.png",
   "phone": false,
   "page": true
@@ -434,8 +389,8 @@
  {
   "sec": "After Import",
   "id": "a04",
-  "title": "Finished, both",
-  "cap": "Rows to fix and rows over the limit in one toast",
+  "title": "Finished, over the limit too",
+  "cap": "The same short toast; the bell keeps the counts and the download",
   "file": "a04.png",
   "phone": false,
   "page": true
@@ -444,7 +399,7 @@
   "sec": "After Import",
   "id": "a05",
   "title": "Finished, nothing left",
-  "cap": "The list refreshed and says so; green toast",
+  "cap": "New rows tinted blue for a few seconds; green toast",
   "file": "a05.png",
   "phone": false,
   "page": true
@@ -462,7 +417,7 @@
   "sec": "Email and the file",
   "id": "e01",
   "title": "Email: rows to fix",
-  "cap": "The toast’s numbers, then Download CSV",
+  "cap": "Review’s numbers, then Download CSV",
   "file": "e01.png",
   "phone": false,
   "page": false
@@ -525,7 +480,7 @@
   "sec": "Phone (390px)",
   "id": "p03",
   "title": "Review",
-  "cap": "Lines wrap under their own text; footer buttons full width",
+  "cap": "Each row stacks: label and count on one line, what happens below; the footer stays at the bottom with full-width buttons",
   "file": "p03.png",
   "phone": true,
   "page": false
@@ -534,7 +489,7 @@
   "sec": "Phone (390px)",
   "id": "p04",
   "title": "Sequence Review",
-  "cap": "The card at phone width; counts stay on their rows",
+  "cap": "The table at phone width; each count stays on its row’s first line",
   "file": "p04.png",
   "phone": true,
   "page": false
@@ -543,7 +498,7 @@
   "sec": "Phone (390px)",
   "id": "p05",
   "title": "After import",
-  "cap": "List line wraps; its link drops below the sentence",
+  "cap": "Green toast; new rows tinted blue for a few seconds",
   "file": "p05.png",
   "phone": true,
   "page": false
