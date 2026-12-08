@@ -210,7 +210,7 @@
   "sec": "Review and Import",
   "id": "r01",
   "title": "Review",
-  "cap": "One table: New prospects, Already in your list, Duplicates in your file, Rows with errors; Download these rows on the red row; Tags and Verification under it",
+  "cap": "One table: New prospects, Already in your list, Duplicates in your file, Rows with errors; one download line under the table names the rows not imported; Tags and Verification under it",
   "file": "r01.png",
   "phone": false,
   "page": false
@@ -300,7 +300,7 @@
   "sec": "Review and Import",
   "id": "r13",
   "title": "Every row fails",
-  "cap": "One row, Rows with errors; when one reason covers most rows the primary button is Change mapping, otherwise Download CSV",
+  "cap": "One row, Rows with errors; when one reason covers most rows the primary button is Change mapping, otherwise Download 500 rows",
   "file": "r13.png",
   "phone": false,
   "page": false
@@ -371,8 +371,8 @@
  {
   "sec": "After Import",
   "id": "a02",
-  "title": "Finished, rows to fix",
-  "cap": "Review already showed the rows to fix, so the green toast says only what went in",
+  "title": "Finished, rows not imported",
+  "cap": "Review already showed the rows not imported, so the green toast says only what went in",
   "file": "a02.png",
   "phone": false,
   "page": true
@@ -408,7 +408,7 @@
   "sec": "After Import",
   "id": "a06",
   "title": "Notifications",
-  "cap": "As production today: title, sentence, Download Failed Report, View List",
+  "cap": "Production’s bell: the sentence adds up to the file; Download rows not imported",
   "file": "a06.png",
   "phone": false,
   "page": true
@@ -416,8 +416,8 @@
  {
   "sec": "Email and the file",
   "id": "e01",
-  "title": "Email: rows to fix",
-  "cap": "Review’s numbers, then Download CSV",
+  "title": "Email: rows not imported",
+  "cap": "Review’s numbers, then the download link with the same count",
   "file": "e01.png",
   "phone": false,
   "page": false
@@ -443,8 +443,8 @@
  {
   "sec": "Email and the file",
   "id": "f01",
-  "title": "The rows-to-fix file",
-  "cap": "row_number, error, how_to_fix, then the user’s own columns",
+  "title": "The file of rows not imported",
+  "cap": "Problem, How to fix, the user’s own columns, then Row",
   "file": "f01.png",
   "phone": false,
   "page": false
@@ -452,7 +452,7 @@
  {
   "sec": "Email and the file",
   "id": "f02",
-  "title": "Filtered by error",
+  "title": "Filtered by Problem",
   "cap": "Fix one kind at a time",
   "file": "f02.png",
   "phone": false,

@@ -598,10 +598,11 @@ var G = {
 /* A file where nothing can be imported: same reasons, its own counts. */
 G.at2    = Object.assign({}, G.at,    {key:'at2',    count:410});
 G.empty2 = Object.assign({}, G.empty, {key:'empty2', count:90});
-/* One fixed name per error. The download's error column uses these exact words,
-   so the on-screen reasons and the filter in the user's sheet match. */
-var ERR = {at:'Email missing @', empty:'Email empty', multi:'More than one email', over:'Over plan limit',
-           other:'In another sequence', same:'Already in this sequence', bounce:'Email bounced before', part:'Email incomplete'};
+/* One fixed name per problem. The download's Problem column uses these exact words,
+   so the user can filter their sheet by them. Plain ASCII: no curly quotes in the file. */
+var ERR = {at:'Email missing @', empty:'Email empty', multi:'More than one email', over:"Over your plan's limit",
+           other:'In another sequence', same:'Already in this sequence', bounce:'Email bounced before',
+           unsub:'Unsubscribed', part:'Email incomplete'};
 /* Import into a sequence (production: same dialog, posts to /contacts/sequence-async/:stepId).
    Production adds prospects already in the list to the step under every After Import option;
    the admin setting "Allow adding duplicate prospects in multiple sequences" turns some away. */
@@ -634,8 +635,10 @@ function ca(){ for(var i=0;i<CA.length;i++) if(CA[i].k===S.ca) return CA[i]; ret
 
 /* Account states, switched from the top bar. */
 var QUOTA_ROOM = 1500, ROOM0 = 2500, CREDITS = {normal:25000, credits:1000};
-/* The download adds these two columns; a re-upload of that file must still find the mapping. */
-var OURS = ['row_number','error','how_to_fix'];
+/* The download adds these three columns: Problem and How to fix first, Row last.
+   A re-upload of that file must still find the mapping, and they never count
+   toward the column or size limits. */
+var OURS = ['Problem','How to fix','Row'];
 
 var FILES = {
   messy: { name:'prospects-q3-outbound.csv', rows:4000, cols:6,
@@ -674,8 +677,13 @@ var FILES = {
            samples:[['Ada','Grace','Alan'],['Lovelace','Hopper','Turing'],['adaexample.com','(empty)','gracehopper.test'],['Analytical Engine','COBOL Inc','Bletchley Park']],
            groups:['at2','empty2'], ready:0 }
 };
-/* "x.csv" and "x-rows-to-fix.csv" both download as "x-rows-to-fix.csv". */
-function outName(nm){ return nm.replace(/(-rows-to-fix)?\.csv$/i,'')+'-rows-to-fix.csv'; }
+/* "x.csv" and "x-not-imported.csv" both download as "x-not-imported.csv" (a sequence import: "-not-added"). */
+function notWord(){ return isSeq()? 'not added' : 'not imported'; }
+function outName(nm){ return nm.replace(/(-rows-to-fix|-not-imported|-not-added)?\.csv$/i,'')+'-'+notWord().replace(' ','-')+'.csv'; }
+/* Every row the import leaves out, except repeats of a row that went in: rows to fix, rows over the
+   plan's limit and, for a sequence, prospects the step turns away. Review, the bell and the email
+   all show this one number, and the file holds exactly these rows. */
+function notImportedN(){ return sum(fixG()) + overN() + seqOut().all; }
 /* New prospects in file order, for rows past the plan limit. Never rows already in the list. */
 var NEWROWS = [ row(0,['Barbara','Liskov','barbara@clu.test','MIT','Professor','United States'],-1),
   row(0,['Adele','Goldberg','adele@smalltalk.test','Xerox PARC','Researcher','United States'],-1),
@@ -685,12 +693,14 @@ var NEWROWS = [ row(0,['Barbara','Liskov','barbara@clu.test','MIT','Professor','
    job it came from, so its counts match what was downloaded. */
 function fixedFile(job){
   var root=FILES[job.key].root||job.key, src=FILES[root];
-  return { name:outName(src.name), rows:job.left, cols:src.cols+3, root:root,
-           cols_list:['row_number','error','how_to_fix'].concat(src.cols_list),
-           samples:[['47','88','61'],[ERR.at,ERR.empty,ERR.multi],
-             [src.cols_list[2]+' “adaexample.com” has no @…',src.cols_list[2]+' is empty…',src.cols_list[2]+' has 2 email addresses…']]
+  var ec=src.cols_list[2];
+  return { name:outName(src.name), rows:job.left+(job.inFile||0), cols:src.cols+3, root:root,
+           cols_list:['Problem','How to fix'].concat(src.cols_list).concat(['Row']),
+           samples:[[ERR.at,ERR.empty,ERR.multi],
+             ['Change "adaexample.com" in '+ec+'…','Add an email address in '+ec+'…','Keep one address in '+ec+'…']]
              .concat(src.samples.map(function(s,i){
-             return i===2?['ada@example.com','jean@eniac.test','anita@systers.test']:s; })),
+             return i===2?['ada@example.com','jean@eniac.test','anita@systers.test']:s; }))
+             .concat([['47','88','61']]),
            groups:[], ready:job.left, from:src.name };
 }
 
@@ -759,7 +769,7 @@ function toggleNotes(){
 function toggleAdd(){ var m=$('addmenu'); m.style.display = m.style.display==='none'?'block':'none'; }
 function toggleNotif(){ var el=$('notif'); el.classList.toggle('show'); }
 /* One timer for the one toast, so an earlier toast's timer never hides a newer one. */
-/* A toast that carries a link (Download CSV, Upgrade plan) stays until dismissed; one without a link may time out. */
+/* A toast that carries a link (Upgrade plan) stays until dismissed; one without a link may time out. */
 var TT=null, TSTICK=false;
 function hideToast(ms){ clearTimeout(TT); if(TSTICK) return; TT=setTimeout(function(){ $('toast').classList.remove('show'); }, ms); }
 function dismissToast(){ clearTimeout(TT); TSTICK=false; $('toast').classList.remove('show'); }
@@ -848,7 +858,7 @@ function closeWizard(){ if(S.timer){clearInterval(S.timer);S.timer=null;} if(S.b
 function pickFile(k){ S.det=false;
   S.file=k; S.map={}; S.auto={}; S.touched={}; S.restored=null; S.pick=null; S.q=''; S.ierr=null; S.tagsOpen=false; S.tagv=''; S.tags=[];
   if(rej()){ render(); focusId('dztry'); return; }
-  /* Only a rows-to-fix file (it carries our three columns) gets its mapping back,
+  /* Only a not-imported file (it carries our three columns) gets its mapping back,
      from the import it came from. Other files map as production does. */
   var cols=f().cols_list, ours=cols.some(function(c){ return OURS.indexOf(c)>-1; }), remembered=ours && MEM[shapeKey(cols)];
   if(remembered){
@@ -870,7 +880,7 @@ function pickFile(k){ S.det=false;
    extra columns of ours; shapeKey ignores them, so the mapping is still found. */
 function reupload(){ var j=S.job; openWizard(); if(j){ FILES.fixed=fixedFile(j); pickFile('fixed'); } }
 /* Every row failed, so nothing was imported: the fixed file comes straight back here. */
-function uploadFixedNow(){ var k=S.file, left=sum(fixG())+overN(); openWizard(); FILES.fixed=fixedFile({key:k,left:left}); pickFile('fixed'); }
+function uploadFixedNow(){ var k=S.file, left=notImportedN(); openWizard(); FILES.fixed=fixedFile({key:k,left:left}); pickFile('fixed'); }
 
 function setField(col,val,ix){
   S.map[col]=val; S.touched[col]=true; S.pick=null; S.q=''; render(); focusId('fp'+ix); }
@@ -899,22 +909,23 @@ function unset(c){ return S.map[c]==='Don’t import'; }
 function todoCols(){ return f().cols_list.filter(function(c){ return unset(c) && !S.touched[c]; }); }
 
 /* The download is the loop-closer, so the prototype hands back a real file:
-   row_number, error, how_to_fix, then the user's own columns untouched. */
-/* Quote ; and tab too: LibreOffice and European-locale Excel split on them. */
-function csvCell(v){ v=String(v==null?'':v); return /[",;\t\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
+   Problem, How to fix, the user's own columns untouched, then Row. */
+/* Quote ; and tab too: LibreOffice and European-locale Excel split on them.
+   A cell that a spreadsheet would run as a formula (=, @, or + and - not followed by a digit)
+   gets a leading apostrophe, so opening the file never runs anything. */
+function csvCell(v){ v=String(v==null?'':v); if(/^[=@]/.test(v) || /^[+-](?!\d)/.test(v)) v="'"+v;
+  return /[",;\t\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; }
 /* Only rows the user has to act on: rows to fix, and new rows over the plan's
    prospect limit. Rows already in the list and in-file repeats need nothing. */
-/* One sentence per row: what is wrong with this row's own value, in the user's
-   own column name, then one action. No generic example, no system words. */
+/* How to fix starts with the action, names the user's own column, and uses plain ASCII. */
 function fixText(key, col, val){
   var k=key.replace(/2$/,'');
-  if(k==='at') return col+' “'+val+'” has no @. Change it to a full email address, like name@company.com.';
-  if(k==='empty') return col+' is empty. Add this person’s email address, or delete the row.';
-  if(k==='multi'){ var c=val.split(/[;,\/]/).filter(function(x){return x.trim();}).length;
-    return col+' has '+c+' email addresses. Keep one. To import both, copy the row and put one address in each.'; }
+  if(k==='at') return 'Change "'+val+'" in '+col+' to a full address, like name@company.com.';
+  if(k==='empty') return 'Add an email address in '+col+', or delete the row.';
+  if(k==='multi') return 'Keep one address in '+col+'. To import them all, copy the row once per address.';
   return '';
 }
-var OVER_TEXT='Nothing is wrong with this row. Your plan’s prospect limit was reached before it. Upgrade your plan or delete prospects you no longer need, then upload it again.';
+var OVER_TEXT='Upgrade your plan, then upload this file again.';
 function dl(key, over){
   var d=FILES[key||S.file], root=d.root?FILES[d.root]:d, cols=root.cols_list, rows=[], seen={};
   var ec=(S.file===(key||S.file) && mappedTo('Email')) || cols[2], ei=cols.indexOf(ec);
@@ -937,10 +948,12 @@ function dl(key, over){
     rows.push({n:rn, cells:cellsOf(NEWROWS[i%NEWROWS.length]), err:ERR.over, fix:OVER_TEXT});
     i++;
   }
-  /* Sequence: existing prospects the step turned away. Saved, not added. */
-  var so=seqOut(), sv = S.ca==='skip' ? ' Its details were left as they were.' : ' Its details were updated from your file.';
-  [['other',so.other,function(){ return 'Already in “'+SEQ.other+'”. Your account allows a prospect in one sequence at a time, so it wasn’t added. An admin can change this in Settings.'+sv; }],
-   ['bounce',so.bounce,function(){ return 'Emails to this address bounced before, so it wasn’t added. Check the address in '+ec+'; if it’s wrong, fix it and upload the row again.'; }]
+  /* Sequence: existing prospects the step turned away. No sequence or owner names in the file. */
+  var so=seqOut();
+  [['other',so.other,function(){ return 'Add this prospect when their other sequence ends, or ask an admin to allow prospects in more than one sequence.'; }],
+   ['same',so.same,function(){ return 'Remove this row. This prospect is already in this sequence.'; }],
+   ['bounce',so.bounce,function(){ return "Check the address in "+ec+". If it's wrong, fix it and upload this file again."; }],
+   ['unsub',so.unsub,function(){ return "Remove this row. This prospect unsubscribed and can't be added."; }]
   ].forEach(function(t){
     for(var i=0, rn=1200+t[0].length*37; i<t[1]; i++){
       while(seen[rn]) rn++;
@@ -950,10 +963,10 @@ function dl(key, over){
     }
   });
   rows.sort(function(a,b){ return a.n-b.n; });
-  /* Our three columns first, so they are visible and filterable without scrolling
-   past a wide file; the user's own columns follow, untouched. */
-  var lines=[ ['row_number','error','how_to_fix'].concat(cols).map(csvCell).join(',') ];
-  rows.forEach(function(r){ lines.push([r.n, r.err, r.fix].concat(r.cells).map(csvCell).join(',')); });
+  /* Problem and How to fix first, so they are visible and filterable without scrolling past a wide
+   file; the user's own columns follow, untouched; Row last, for anyone matching back to the original. */
+  var lines=[ ['Problem','How to fix'].concat(cols).concat(['Row']).map(csvCell).join(',') ];
+  rows.forEach(function(r){ lines.push([r.err, r.fix].concat(r.cells).concat([r.n]).map(csvCell).join(',')); });
 
   var blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -1035,7 +1048,7 @@ function doImport(){
   if(limited()) S.room = Math.max(0, S.room-fit);
   var so=seqOut();
   S.job = { key:S.file, name:d.name, rows:d.rows, ready:fit, upd:existN()-so.all, ca:ca(),
-            seq:isSeq(), step:stp(), notAdded:so.all, inFile:so.file,
+            seq:isSeq(), step:stp(), notAdded:so.all, inFile:so.all,
             fix:fx, over:ov, left:fx+ov, done:0, running:true };
   S.vd=null; closeWizard(); S.draft=null;   // imported: the next open starts fresh
   drawStrip();
@@ -1060,15 +1073,15 @@ function finishImport(){
      added (new prospects; a sequence: added to the step), updated (already in the list; "left unchanged"
      under Skip Existing Prospects), rows to fix (rows in the CSV the user can act on) and rows over the
      plan's limit (in the CSV too, named apart). The bell counts rows, so its numbers add up to the file. */
-  var imp = j.ready+j.upd, inFile = j.inFile||0, inCsv = j.left+inFile, toFix = j.fix+inFile;
+  var imp = j.ready+j.upd, inCsv = j.left+(j.inFile||0), nw = j.seq? 'not added' : 'not imported';
   var updW = (j.ca && j.ca.k==='skip') ? 'left unchanged' : 'updated';
-  var rest = Math.max(0, j.rows - imp - inCsv);
-  var dlb = '<button class="lnkb" type="button" onclick="dl(\''+j.key+'\','+j.over+')">Download CSV</button>';
+  var rest = Math.max(0, j.rows - imp - inCsv);   // repeats of a row that went in
   $('notifdot').style.display='block'; $('bellbtn').setAttribute('aria-label','Notifications, 1 new');
   /* The bell, as production today (atoms/notification/notification.tsx, ProspectImportAsync): purple badge with
      the user icon, title "Prospect import is completed", file name cut at 15 characters, sequence at 25, values
      bold, relative time, View List on the right. Changed: the log sentence counts rows in Review's words so it
-     adds up to the file, and the download is named "Download CSV" like the toast. */
+     adds up to the file: added, updated, not imported (the same number Review and the email show, and
+     exactly the rows in the download) and duplicates skipped. */
   var cut=function(t,k){ return t.length>k? t.slice(0,k)+'..' : t; };
   $('notifbody').innerHTML =
     '<span class="nbadge"><svg aria-hidden="true" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20" fill="none"> <path fill-rule="evenodd" clip-rule="evenodd" d="M7.50008 3.33341C6.11937 3.33341 5.00008 4.4527 5.00008 5.83342C5.00008 7.21413 6.11937 8.33342 7.50008 8.33342C8.88079 8.33342 10.0001 7.21413 10.0001 5.83342C10.0001 4.4527 8.88079 3.33341 7.50008 3.33341ZM3.33341 5.83342C3.33341 3.53223 5.19889 1.66675 7.50008 1.66675C9.80127 1.66675 11.6667 3.53223 11.6667 5.83342C11.6667 8.1346 9.80127 10.0001 7.50008 10.0001C5.19889 10.0001 3.33341 8.1346 3.33341 5.83342Z" fill="#6D28D9"/> <path fill-rule="evenodd" clip-rule="evenodd" d="M5.83342 13.3334C5.17037 13.3334 4.53449 13.5968 4.06565 14.0656C3.59681 14.5345 3.33341 15.1704 3.33341 15.8334V17.5001C3.33341 17.9603 2.96032 18.3334 2.50008 18.3334C2.03984 18.3334 1.66675 17.9603 1.66675 17.5001V15.8334C1.66675 14.7283 2.10573 13.6685 2.88714 12.8871C3.66854 12.1057 4.72835 11.6667 5.83342 11.6667H9.16675C10.2718 11.6667 11.3316 12.1057 12.113 12.8871C12.8944 13.6685 13.3334 14.7283 13.3334 15.8334V17.5001C13.3334 17.9603 12.9603 18.3334 12.5001 18.3334C12.0398 18.3334 11.6667 17.9603 11.6667 17.5001V15.8334C11.6667 15.1704 11.4034 14.5345 10.9345 14.0656C10.4657 13.5968 9.82979 13.3334 9.16675 13.3334H5.83342Z" fill="#6D28D9"/> <path fill-rule="evenodd" clip-rule="evenodd" d="M12.5261 2.41029C12.6403 1.96444 13.0943 1.69555 13.5401 1.8097C14.4364 2.03918 15.2308 2.56043 15.7981 3.29128C16.3654 4.02212 16.6733 4.92098 16.6733 5.84616C16.6733 6.77134 16.3654 7.6702 15.7981 8.40105C15.2308 9.13189 14.4364 9.65314 13.5401 9.88262C13.0943 9.99678 12.6403 9.72788 12.5261 9.28203C12.412 8.83617 12.6809 8.38219 13.1267 8.26804C13.6645 8.13035 14.1411 7.8176 14.4815 7.37909C14.8219 6.94059 15.0066 6.40127 15.0066 5.84616C15.0066 5.29105 14.8219 4.75174 14.4815 4.31323C14.1411 3.87472 13.6645 3.56197 13.1267 3.42429C12.6809 3.31013 12.412 2.85615 12.5261 2.41029Z" fill="#6D28D9"/> <path fill-rule="evenodd" clip-rule="evenodd" d="M14.1932 12.409C14.3083 11.9633 14.7628 11.6954 15.2084 11.8104C16.0988 12.0403 16.8882 12.5583 17.4535 13.2837C18.0187 14.0092 18.3281 14.9012 18.3334 15.8208L18.3334 15.8256L18.3334 17.4923C18.3334 17.9525 17.9603 18.3256 17.5001 18.3256C17.0398 18.3256 16.6667 17.9525 16.6667 17.4923V15.8282C16.6631 15.2772 16.4775 14.7428 16.1388 14.3082C15.7997 13.8729 15.326 13.5621 14.7918 13.4242C14.3461 13.3091 14.0782 12.8546 14.1932 12.409Z" fill="#6D28D9"/> </svg></span>'+
@@ -1077,18 +1090,15 @@ function finishImport(){
       ' having <span>'+n(j.rows)+'</span> rows: '+(j.seq
         ? '<span>'+n(imp)+'</span> added to Step '+j.step.n
         : '<span>'+n(j.ready)+'</span> added'+(j.upd? ', <span>'+n(j.upd)+'</span> '+updW : ''))+
-      (toFix? ', <span>'+n(toFix)+'</span> to fix' : '')+(j.over? ', <span>'+n(j.over)+'</span> over your plan’s limit' : '')+
-      (rest? ' and <span>'+n(rest)+'</span> '+(j.seq?'not added':'repeated') : '')+'</div>'+
-    (inCsv? '<button class="ndl" type="button" onclick="dl(\''+j.key+'\','+j.over+')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>Download CSV</span></button>' : '')+
+      (inCsv? (rest?', ':' and ')+'<span>'+n(inCsv)+'</span> '+nw : '')+
+      (rest? ' and <span>'+n(rest)+'</span> duplicate'+(rest===1?'':'s')+' skipped' : '')+'</div>'+
+    (inCsv? '<button class="ndl" type="button" onclick="dl(\''+j.key+'\','+j.over+')"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/></svg><span>Download rows '+nw+'</span></button>' : '')+
     '<div class="ntime">Just now</div></div>'+
     '<button class="nact" type="button" onclick="$(\'notif\').classList.remove(\'show\')">View List</button>';
 
   var said = j.seq
     ? '<strong>'+n(imp)+' added to Step '+j.step.n+'.</strong>'
     : '<strong>'+(j.ready||!j.upd ? n(j.ready)+' added'+(j.upd?', ':'') : '')+(j.upd? n(j.upd)+' '+updW : '')+'.</strong>';
-  var parts=[];
-  if(toFix) parts.push(n(toFix)+' row'+(toFix===1?'':'s')+' to fix');
-  if(j.over) parts.push(n(j.over)+' over your plan’s limit');
   /* Review already showed every row that won't be added, with its download, so the toast only says what
      went in. The bell keeps the full count and the download. */
   toast('green', said); hideToast(4500);
@@ -1359,7 +1369,7 @@ function scSummary(){
   var d=f(), tfx=sum(fixG()), ex=existN(), du=dupN(), fit=fitN(), ov=overN(), body='';
   var ic=function(pth,st,w){ return '<svg width="'+(w||14)+'" height="'+(w||14)+'" viewBox="0 0 24 24" fill="none" stroke="'+st+'" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+pth+'</svg>'; };
   var dlBtn=function(){ return '<button class="btn btn-p" type="button" onclick="dl()">'+
-    ic('<path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>','currentColor',13)+'Download CSV</button>'; };
+    ic('<path d="M12 15V3"/><path d="m7 10 5 5 5-5"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>','currentColor',13)+'Download '+n(notImportedN())+' rows</button>'; };
   var none = (d.ready||0)===0;            // every row needs fixing
   var full = limited() && S.room===0 && !none;
   var so = seqOut(), exIn = ex - so.all, st = stp();   // sequence: existing prospects turned away, and those added
@@ -1396,12 +1406,14 @@ function scSummary(){
   if(du) rows.push({l:'Duplicates in your file', v:n(du), w:'Skipped. The first row with each email is kept.'});
   if(isSeq() && away) rows.push({l:'Won’t be added', v:n(away), w:awayTxt});
   if(errN) rows.push({l:'Rows with errors', v:n(errN), red:true,
-    w:'Not imported'+(reasons? ': '+reasons : '')+'.'+((none && !dom)? '' : ' <button class="lnkb" type="button" onclick="dl()">Download these rows</button> to fix and upload again.')});
+    w:'Not imported'+(reasons? ': '+reasons : '')+'.'});
   body += '<div class="rvt-hd"><div class="pc-t" id="rvh">'+head+'</div><div class="rvt-tot" id="rvtot">'+n(d.rows)+' rows in your file</div></div>'+
     (rows.length? rvTable(rows) : '');
 
   /* ── 3. Quiet grey lines under the table: what a later step needs, and the likely cause when every row fails. ── */
-  var after=[];
+  var after=[], nN=notImportedN();
+  /* One download for every row left out, named by the count Review, the bell and the email share. */
+  if(nN && !(none && !dom)) after.push('<button class="lnkb" type="button" onclick="dl()">Download the '+n(nN)+' rows '+notWord()+'</button> to see why and fix what you can.');
   if(isSeq() && added && !fit && SEQ_DNC) after.push(n(SEQ_DNC)+' are blocked by Do Not Contact.');
   /* What a step ahead needs: the rows still import. Unmapped fields are flagged on Map Fields instead. */
   if(isSeq() && added) SEQ.steps.slice(S.step||0).forEach(function(x){

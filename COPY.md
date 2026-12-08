@@ -48,20 +48,20 @@ Inside the summary card the result lands in: badge spinner, "Reviewing rows", "{
 
 ### 5.4 Review and Import
 
-One summary card, then a line per problem that needs the user, then Tags and Verification on the card's inner edge. Card header (light band): badge (green tick only when every row goes in and nothing needs the user; amber warning otherwise), headline (15px, semibold), "{rows} rows checked". Rows: label left (13.5px), count right (semibold, tabular), short grey note beside a label. Two groups split by one line: what goes in, what does not. A row with a count of 0 is dropped.
+One table of every row in the file, then one download line under it, then Tags and Verification. Above the table: the headline (15px, semibold) and "{rows} rows in your file" on the right. Columns "Rows", "Count", "What happens". A row with a count of 0 is left out.
 
 | Element | Copy |
 |---|---|
 | Headline | {n} new prospects will be added. None new: "No new prospects will be added". Plan full: "No new prospects can be added". Every row fails: "None of the {rows} rows can be imported" |
-| Card rows | "New prospects" {n}; "Already in your list" {e} with its select; "Over your plan's limit" {o}; "Repeated rows" {r} with "first one kept"; "Rows to fix" {f} with [Download CSV] beside the label |
+| Table rows | "New prospects" {n}: Added to your list. "Already in your list" {e}: its select. "Over your plan's limit" {o}: Not imported. [Upgrade plan] to add them. "Duplicates in your file" {d}: Skipped. The first row with each email is kept. "Rows with errors" {f}, red: Not imported: missing or invalid email. |
 | "Already in your list" choice (Review, list import) | Production's Select between the label and the count, shown only when the count is above 0. Options named by outcome, each one's text under its name: "Fill empty fields" (Empty fields take your file's value. Filled fields stay as they are.), "Replace with your file" (Every field takes your file's value. A blank cell clears it.), "Update fields that have a value" (Fields with a value take your file's value. Empty fields stay empty.), "Leave unchanged" (Nothing changes for these prospects.). Default the first. Production's labels for reference ([conflict-action.ts](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/sequence/components/sequence-single-content/components/sequence-single-contacts/components/map-fields/conflict-action.ts)): Add Missing Fields, Update All Fields, Overwrite, Skip Existing Prospects. "Replace with your file" adds a grey note after the select: "A blank cell clears the field." |
 | "Already in your list" choice (Review, sequence import) | When any are in the list: first row of the options block, label "Already in your list", the same select and notes, above Tags |
 | Repeats | Repeats are rows with the same email (case and spaces ignored); the first is imported. If that email is invalid, every copy is a row to fix |
 | Clean file | Card with one row, "New prospects" {n}. No problem lines |
-| Rows to fix | The card's row: "Rows to fix" {n} [Download CSV]. Not repeated as a red line. Rows over the plan limit are their own row. The per-error breakdown is not on Review; it stays in the file |
-| Over your plan's limit (card row) | "Over your plan's limit" {over} with [Upgrade plan] beside the label, styled like [Download CSV]. No separate amber line |
+| Download line (under the table) | [Download the {N} rows not imported] to see why and fix what you can. {N} = rows with errors + over your plan's limit (a sequence import adds Won't be added and says "not added"). The only download on Review; the table rows carry none. The per-error breakdown is not on Review; it is in the file |
+| Over your plan's limit (table row) | "Over your plan's limit" {over}: Not imported. [Upgrade plan] to add them. No separate amber line |
 | Plan full | Headline "No new prospects can be added"; the card row "Over your plan's limit" carries [Upgrade plan]. Tags and Verification hidden. Button "Update {n} prospects"; disabled when nothing can be updated. Badge green while rows already in the list can be updated, amber when nothing can be |
-| Every row fails | Same card, amber badge. Headline "None of the {rows} rows can be imported"; "{rows} rows checked"; row "Rows to fix" {rows}. When one reason covers over half, grey line under the card: "{n} of {rows} have the {short reason}, which often means the wrong column is mapped to Email." (for example "email missing @"); primary button "Change mapping", no Back, the row carries [Download CSV]. Otherwise Back and primary "Download CSV", no link on the row. "Upload fixed file" on the left of the footer |
+| Every row fails | Headline "None of the {rows} rows can be imported"; one row "Rows with errors" {rows}. When one reason covers over half, grey line under the table: "{n} of {rows} have the {short reason}, which often means the wrong column is mapped to Email." (for example "email missing @"); primary button "Change mapping", no Back, the download line stays. Otherwise Back and primary "Download {rows} rows", no download line. "Upload fixed file" on the left of the footer |
 | Verification | Label "Verification". ☑ "Verify emails after import", ticked by default. Under it: "Addresses already verified in the last 15 days are skipped." [Change the 15 days]. Credits line: "Up to {n} credits. You have {have}." Unticked: "No credits will be used. You can verify these from the prospect list later." |
 | Verification, credits short (amber) | "You need up to {n} credits and have {have}. Add credits, or untick this to import now and verify later." [Add credits] button. Import disabled |
 | Tags | Label "Tags"; the box is always there: "Add tags". Enter or a comma adds a tag as a chip ("Add another" after the first), Backspace removes the last, a repeat is ignored |
@@ -72,51 +72,57 @@ One summary card, then a line per problem that needs the user, then Tags and Ver
 | Surface | When | Copy |
 |---|---|---|
 | Progress card | Running, every page: production's card, unchanged ([async-progress-bar.tsx](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/shared/components/async-progress-bar/async-progress-bar.tsx), [header.tsx L1260](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/home/components/header/header.tsx#L1260)) | Importing {3.5k} Prospects · View List. **Closes when the import finishes.** Today it then says "Imported {total} Prospects", which counts failed rows as imported ([header-helper.tsx L247](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/home/components/header/header-helper.tsx#L247)); the toast carries the outcome instead |
-| Toast | Finished | **{added} added, {updated} updated.** (a count of 0 dropped). Sequence: **{n} added to Step {k}.** Green; closes on its own. No rows to fix, limit or download: Review already showed them, and the bell keeps them |
+| Toast | Finished | **{added} added, {updated} updated.** (a count of 0 dropped). Sequence: **{n} added to Step {k}.** Green; closes on its own. Nothing about rows not imported: Review already showed them with their download, and the bell keeps the count |
 | Toast, after a download | Download clicked | CSV downloaded. Green, short |
-| Bell | Every import | Production's bell, title "Prospect import is completed", with the sentence counting rows in Review's words so it adds up to the file: "Your file {file} is imported having {rows} rows: {added} added, {updated} updated, {n} to fix, {m} over your plan's limit and {repeated} repeated" (file name cut at 15 characters, values bold, a count of 0 dropped); "Download CSV" when {n} or {m} is not 0; "Just now"; "View List" on the right; panel header "Notifications" and "Mark all as Read" ([notification-log-templates.ts L4-L5](https://github.com/saleshandy/saleshandy-background-jobs/blob/c2c60a6ee24b9910b7aa6e67b54876bca132785c/src/notification/constants/notification-log-templates.ts#L4-L5), [notification.tsx L542-L559](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/notification/notification.tsx#L542-L559)). Same numbers as the toast and Review. No second line. Changes production's log template ([notification-log-templates.ts L4-L5](https://github.com/saleshandy/saleshandy-background-jobs/blob/c2c60a6ee24b9910b7aa6e67b54876bca132785c/src/notification/constants/notification-log-templates.ts#L4-L5)) and its button label: today's "{imported} Imported and {failed} Failed" never adds up to {total}. Unread state has an accessible name, not colour alone |
+| Bell | Every import | Production's bell, title "Prospect import is completed", with the sentence counting rows in Review's words so it adds up to the file: "Your file {file} is imported having {rows} rows: {added} added, {updated} updated, {N} not imported and {d} duplicates skipped" (file name cut at 15 characters, values bold, a count of 0 dropped); "Download rows not imported" when {N} is not 0; "Just now"; "View List" on the right; panel header "Notifications" and "Mark all as Read" ([notification-log-templates.ts L4-L5](https://github.com/saleshandy/saleshandy-background-jobs/blob/c2c60a6ee24b9910b7aa6e67b54876bca132785c/src/notification/constants/notification-log-templates.ts#L4-L5), [notification.tsx L542-L559](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/notification/notification.tsx#L542-L559)). {N} is the number on Review's download line and in the email. No second line. Changes production's log template ([notification-log-templates.ts L4-L5](https://github.com/saleshandy/saleshandy-background-jobs/blob/c2c60a6ee24b9910b7aa6e67b54876bca132785c/src/notification/constants/notification-log-templates.ts#L4-L5)) and its button label: today's "{imported} Imported and {failed} Failed" never adds up to {total}. Unread state has an accessible name, not colour alone |
 
-All counts after import come from the import. Rows whose batch failed are counted in "rows to fix" and appear in the file as "Didn't finish". The toast, the bell and the email carry the outcome and the download.
+All counts after import come from the import. Rows whose batch failed count as not imported and appear in the file as "Didn't finish". The bell and the email carry {N} and the download.
 
 ### 5.6 Completion email
 
-Sender "{Brand} <no-reply@{brand domain}>", the account's white-label brand. Subject "Import finished: {file}". Body, one count per line, a line with a count of 0 dropped except the first, with the toast's numbers: "{added} prospects added" / "{updated} updated" / "{n} rows to fix" / "{m} over your plan's limit"; then "Download the CSV to fix them." and the button "Download CSV". No per-error breakdown; the reasons are in the CSV. When every row failed: "0 prospects added" / "{n} rows to fix" Replaces "Congratulations! Your Prospect Import is completed." for every outcome ([prospect-import.hbs L11](https://github.com/saleshandy/saleshandy-background-jobs/blob/c2c60a6ee24b9910b7aa6e67b54876bca132785c/src/app-mailer/email-templates/prospect-import.hbs#L11)). A client user's import names them and the sequence.
+Sender "{Brand} <no-reply@{brand domain}>", the account's white-label brand. Subject "Import finished: {file}". Body, one count per line, a line with a count of 0 dropped except the first, with Review's numbers: "{added} prospects added" / "{updated} updated" / "{N} not imported"; then the link "Download the {N} rows not imported" and "to fix what you can." No per-error breakdown; the reasons are in the file. When every row failed: "0 prospects added" / "{N} not imported". Replaces "Congratulations! Your Prospect Import is completed." for every outcome ([prospect-import.hbs L11](https://github.com/saleshandy/saleshandy-background-jobs/blob/c2c60a6ee24b9910b7aa6e67b54876bca132785c/src/app-mailer/email-templates/prospect-import.hbs#L11)). A client user's import names them and the sequence.
 
-### 5.7 The rows-to-fix file
+### 5.7 The file of rows not imported
 
 | Rule | Requirement |
 |---|---|
-| Columns | `row_number`, `error`, `how_to_fix`, then every column of the uploaded file, original order and headers |
-| `row_number` | The row in the user's original file as a spreadsheet shows it: header is row 1 |
-| Lines | One per row not fully imported, blank-email rows included. Only rows the user can act on. Imported, updated, repeated and skipped rows, people already in this sequence and unsubscribed people are not in it |
+| Name | `{uploaded name}-not-imported.csv`; a sequence import: `{uploaded name}-not-added.csv` |
+| Columns | `Problem`, `How to fix`, then every column of the uploaded file (original order and headers), then `Row` |
+| `Row` | The row in the user's original file as a spreadsheet shows it: header is row 1 |
+| Lines | Every row not imported except duplicates of a row that went in: rows with errors, rows over the plan's limit, and for a sequence import every prospect the step turned away (errors 13 to 17). Blank-email rows included |
+| Counts | Lines equal {N}: Review's download line, the bell and the email |
 | Over-limit rows | The last new prospects in file order. Never rows already in the list |
-| Several problems | `error` and `how_to_fix` cover the first problem found |
-| Second round | When the uploaded file already has `row_number`, `error`, `how_to_fix`, the new file **replaces** those three columns (never adds a second set) and keeps the original `row_number`. Name stays `{name}-rows-to-fix.csv`, never doubled |
-| Quoting | A cell with a comma, double quote, semicolon, tab or line break is quoted; inner quotes doubled. Without the semicolon rule, LibreOffice and European-locale Excel split `a@x.com; b@y.com` and shift the row |
-| Encoding, name | UTF-8 with BOM. `{uploaded name}-rows-to-fix.csv` |
-| Counts | Lines equal "rows to fix" plus "over your plan's limit" in the toast and the email, and Failed in the bell |
+| Several problems | `Problem` and `How to fix` cover the first problem found |
+| Names | No owner, teammate or sequence names anywhere in the file |
+| Plain text | Straight quotes and apostrophes only. A cell with a comma, double quote, semicolon, tab or line break is quoted; inner quotes doubled. Without the semicolon rule, LibreOffice and European-locale Excel split `a@x.com; b@y.com` and shift the row |
+| Formulas | A cell starting with `=` or `@`, or with `+` or `-` not followed by a digit, gets a leading `'` so a spreadsheet shows it as text. `+1 555 0100` is left alone |
+| Encoding | UTF-8 with BOM |
+| Second round | When the uploaded file already has `Problem`, `How to fix`, `Row`, the new file **replaces** those three columns (never adds a second set) and keeps the original `Row`. The name is never doubled |
+| Coming back | The upload ignores the BOM. Our three columns never count toward the 120-column or 95 MB limits. Dates and numbers as a spreadsheet saves them (11/6/2026, 1,500) are read, not rejected |
 
-Error names are fixed text, identical on Review, in the file, toast, bell and email. `{col}` is the user's header; `{value}` the cell.
+`Problem` names are fixed text, identical in the file and wherever a reason is named. `How to fix` starts with the action. `{col}` is the user's header; `{value}` the cell.
 
-| # | `error` | When | `how_to_fix` | Today |
+| # | `Problem` | When | `How to fix` | Today |
 |---|---|---|---|---|
-| 1 | Email empty | Blank email | {col} is empty. Add this person's email address, or delete the row. | Invalid Email, line dropped |
-| 2 | More than one email | 2+ addresses in the cell | {col} has {n} email addresses. Keep one. To import both, copy the row and put one address in each. | Invalid Email |
-| 3 | Email missing @ | No @ | {col} "{value}" has no @. Change it to a full email address, like name@company.com. | Invalid Email |
-| 4 | Email not valid | Other email failures | {col} "{value}" isn't a valid email address. Check for spaces or a missing domain, like name@company.com. | Invalid Email |
-| 5 | Not a number | Number field | {col} "{value}" isn't a number. Use digits only, like 2500. | Mismatch in custom field type |
-| 6 | Amount not valid | Currency field | {col} "{value}" must be a plain amount, like 1500 or 1500.50. Remove currency signs and commas. | Invalid currency value |
-| 7 | Date not valid | Date field | {col} "{value}" isn't a date we can read. Write it as year-month-day, like 2026-11-06. | Invalid date value |
-| 8 | Not an option | Dropdown field | {col} "{value}" isn't an option for {field}. Use one of: {up to 5}, and {n} more. Or ask an admin to add it as an option. | Invalid dropdown value |
-| 9 | Value too long | Over 1,000 chars (10,000 long text) | {col} has {n} characters. The limit for {field} is {limit}. Shorten it. | Field value length exceeded maximum limit |
-| 10 | Owned by a teammate | Another user's prospect, sharing off | Nothing is wrong with this row. {email} is already a prospect owned by {owner}, and prospect sharing is off in your account. Ask {owner} or an admin to share it with you. | Prospect already present with different owner |
-| 11 | Over plan limit | New prospect past the plan limit | Nothing is wrong with this row. Your plan's prospect limit was reached before it. Upgrade your plan or delete prospects you no longer need, then upload it again. | Import failed due to prospect limit reached |
-| 12 | Didn't finish | Its batch crashed | Nothing is wrong with this row. It didn't import because of a problem on our side. Upload it again. | **Rows vanish** |
-| 13 | In another sequence | Admin setting | Already in "{sequence}". Your account allows a prospect in one sequence at a time, so it wasn't added. An admin can change this in Settings. {saved} | Prospect already present in another sequence |
-| 14 | Active in another sequence | Admin setting | Active in "{sequence}". Your account doesn't allow a prospect to be active in two sequences, so it wasn't added. Add it after that sequence ends for them, or ask an admin to change the setting. {saved} | Prospect is active in another sequence |
-| 15 | Email bounced before | Sequence import | Emails to this address bounced before, so it wasn't added. Check the address in {col}; if it's wrong, fix it and upload the row again. | Bounced prospect |
+| 1 | Email empty | Blank email | Add an email address in {col}, or delete the row. | Invalid Email, line dropped |
+| 2 | More than one email | 2+ addresses in the cell | Keep one address in {col}. To import them all, copy the row once per address. | Invalid Email |
+| 3 | Email missing @ | No @ | Change "{value}" in {col} to a full address, like name@company.com. | Invalid Email |
+| 4 | Email not valid | Other email failures | Change "{value}" in {col} to a full address. Check for spaces or a missing domain. | Invalid Email |
+| 5 | Not a number | Number field | Change "{value}" in {col} to digits only, like 2500. | Mismatch in custom field type |
+| 6 | Amount not valid | Currency field | Change "{value}" in {col} to a plain amount, like 1500 or 1500.50, with no currency sign. | Invalid currency value |
+| 7 | Date not valid | Date field | Change "{value}" in {col} to a date, like 2026-11-06. | Invalid date value |
+| 8 | Not an option | Dropdown field | Change "{value}" in {col} to one of: {up to 5}, and {n} more. Or ask an admin to add it as an option. | Invalid dropdown value |
+| 9 | Value too long | Over 1,000 chars (10,000 long text) | Shorten {col} to {limit} characters. It has {n}. | Field value length exceeded maximum limit |
+| 10 | Owned by a teammate | Another user's prospect, sharing off | Ask an admin to share this prospect with you, or delete the row. | Prospect already present with different owner |
+| 11 | Over your plan's limit | New prospect past the plan limit | Upgrade your plan, then upload this file again. | Import failed due to prospect limit reached |
+| 12 | Didn't finish | Its batch crashed | Upload this file again. Nothing is wrong with this row. | **Rows vanish** |
+| 13 | In another sequence | Admin setting | Add this prospect when their other sequence ends, or ask an admin to allow prospects in more than one sequence. | Prospect already present in another sequence |
+| 14 | Active in another sequence | Admin setting | Add this prospect when their other sequence ends. | Prospect is active in another sequence |
+| 15 | Email bounced before | Sequence import | Check the address in {col}. If it's wrong, fix it and upload this file again. | Bounced prospect |
+| 16 | Already in this sequence | Sequence import | Remove this row. This prospect is already in this sequence. | Counted on Review only |
+| 17 | Unsubscribed | Sequence import | Remove this row. This prospect unsubscribed and can't be added. | Counted on Review only |
 
-`{saved}`: "Its details were updated from your file.", or under "Leave unchanged" (Skip Existing Prospects), "Its details were left as they were." Assignment sites in [contacts-import.service.ts](https://github.com/saleshandy/saleshandy-background-jobs/blob/7d18274f935ac261db9fa538aa3afe3d72d6894c/src/contacts/services/contacts-import.service.ts): repeat L2534, email L2543, field type L2551, length L2563, owner L1115, limit L1834, Skip Existing L2747, other sequence L2974, active L2924, bounced L4510, batch crash L6470. An invalid phone (imported, phone left blank) and a Do Not Contact match (enrolled, not emailed) import as today and are not in the file. **Delete, never assigned:** `NoUpdate`, `NoOverwrite`, `ProspectInCallDNC`, `ContactInDncList`. `MultipleSeparator` is reachable only from a sync route the web app doesn't call.
+Assignment sites in [contacts-import.service.ts](https://github.com/saleshandy/saleshandy-background-jobs/blob/7d18274f935ac261db9fa538aa3afe3d72d6894c/src/contacts/services/contacts-import.service.ts): repeat L2534, email L2543, field type L2551, length L2563, owner L1115, limit L1834, Skip Existing L2747, other sequence L2974, active L2924, bounced L4510, batch crash L6470. An invalid phone (imported, phone left blank) and a Do Not Contact match (enrolled, not emailed) import as today and are not in the file. "Bad prospect" is a Lead Finder reason and never appears in a CSV import's file. **Delete, never assigned:** `NoUpdate`, `NoOverwrite`, `ProspectInCallDNC`, `ContactInDncList`. `MultipleSeparator` is reachable only from a sync route the web app doesn't call.
 
 ### 5.8 Import via CSV into a sequence
 
@@ -126,17 +132,17 @@ Same dialog, Upload and Map Fields as the list import ([sequence path today](htt
 |---|---|
 | Map Fields | Production's table footer, unchanged: "Import into [Step 1 ▾]" beside "Already in your list [Fill empty fields ▾]". Default: the lowest step |
 | Headline | "{n} prospects will be added to Step {k}". Counts new plus existing, because production adds existing prospects to the step under every After Import option |
-| Card rows | "Added to Step {k}" {n} with the note "{e} already in your list · {d} blocked by Do Not Contact" ({d} is inside {n}); "Repeated rows" {r} "first one kept"; "Won't be added" {w} "in this sequence or unsubscribed"; "Rows to fix" {f} [Download CSV], {f} = rows in the download |
-| Step needs (grey, under the card) | Only when the field is mapped but some prospects have it empty: "{n} prospects have no phone number for the Step {k} call." Same for LinkedIn: "{n} prospects have no LinkedIn URL for the Step {k} task." They still import |
+| Table rows | "New prospects" {n}: Added to Step {k}. ("{d} are blocked by Do Not Contact." when any; {d} is inside {n}). "Already in your list" {e} with its select. "Duplicates in your file" {r}. "Won't be added" {w}: Not added: already in this or another sequence, unsubscribed or bounced before. "Rows with errors" {f}. Under the table: [Download the {N} rows not added] to see why and fix what you can. |
+| Step needs (grey, under the table) | Only when the field is mapped but some prospects have it empty: "{n} prospects have no phone number for the Step {k} call." Same for LinkedIn: "{n} prospects have no LinkedIn URL for the Step {k} task." They still import |
 | Button | "Add {n} to Step {k}" |
-| Download | Includes the rows not added that the user can act on (errors 13 to 15). Already in this sequence, unsubscribed, and rows a step can't work are counts on Review only |
-| After | Toast "**{n} added to Step {k}.**", green. Bell: "Your file {file} is imported in {sequence} having {rows} rows: {n} added to Step {k}, {m} to fix and {x} not added" (§5.5). Email subject "Import finished: {file} into {sequence}"; body "{n} prospects added to Step {k} of {sequence}" / "{m} rows to fix", then "Download the CSV to fix them." and [Download CSV] |
+| Download | `{file}-not-added.csv`: every row not added (errors 1 to 17 that apply). Rows a step can't work import, so they are not in it |
+| After | Toast "**{n} added to Step {k}.**", green. Bell: "Your file {file} is imported in {sequence} having {rows} rows: {n} added to Step {k}, {N} not added and {d} duplicates skipped" with "Download rows not added" (§5.5). Email subject "Import finished: {file} into {sequence}"; body "{n} prospects added to Step {k} of {sequence}" / "{N} not added", then the link "Download the {N} rows not added" and "to fix what you can." |
 
 The admin setting is "Allow adding duplicate prospects in multiple sequences" (Settings › Admin Settings › Prospects). It only affects prospects already in the list.
 
 ### 5.9 Bringing a file back
 
-A file with our three columns (`row_number`, `error`, `how_to_fix`) is a rows-to-fix file. Map Fields opens with the mapping of the import it came from:
+A file with our three columns (`Problem`, `How to fix`, `Row`) is a file of rows not imported. Map Fields opens with the mapping of the import it came from:
 
-- "Mapping restored from your import of {file}." [Clear and map again]. Grey, one line. Our three columns (`row_number`, `error`, `how_to_fix`) are set to Don't import.
+- "Mapping restored from your import of {file}." [Clear and map again]. Grey, one line. Our three columns (`Problem`, `How to fix`, `Row`) are set to Don't import.
 - Map Fields is not skipped. Any other file maps as production does.
