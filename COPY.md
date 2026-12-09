@@ -1,12 +1,12 @@
 # Copy spec: Prospect CSV import errors
 
-Companion to [PRD.md](PRD.md). **See every string rendered on its surface: [copy.html](copy.html)** (built from the prototype's styles). Every string here ships as written; `{…}` are values. Section numbers match the PRD's §5. Code links: webui `f9425f2`, edge `23c74c8`, background-jobs `7d18274`.
+Companion to [PRD.md](PRD.md). Every string here ships as written; `{…}` are values. Section numbers match the PRD's §5. Code links: webui `f9425f2`, edge `23c74c8`, background-jobs `7d18274`.
 
 ### 5.1 Upload file
 
 Empty drop zone: "Drag & drop your CSV with prospect details, or [choose a file]", then in grey "CSV, up to 100,000 rows and 95 MB".
 
-A rejected file: the error shows inside the drop zone, centred. Error icon (red, in a soft red circle), the file name in grey, the **title**, one sentence on the fix, then a secondary button "Try again" (opens the file picker). The zone still takes a dropped file, so the fixed file goes straight back in. Next stays disabled. No toast and no "Oops!" anywhere in this flow. See it: [copy.html §5.1](copy.html#s5-1).
+A rejected file: the error shows inside the drop zone, centred. Error icon (red, in a soft red circle), the file name in grey, the **title**, one sentence on the fix, then a secondary button "Try again" (opens the file picker). The zone still takes a dropped file, so the fixed file goes straight back in. Next stays disabled. No toast and no "Oops!" anywhere in this flow.
 
 **Only what the check knows.** Each message is limited to facts its check already has ([pre-select.tsx L41-L86](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/sequence/components/sequence-single-content/components/sequence-single-contacts/components/select-file/components/pre-select/pre-select.tsx#L41-L86), [select-file.tsx L49-L95](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/sequence/components/sequence-single-content/components/sequence-single-contacts/components/select-file/select-file.tsx#L49-L95)): the file name, the extension, and whether a limit was crossed. No row totals (parsing stops at the limit), no header names or column positions (the duplicate and blank checks return yes or no).
 
@@ -48,20 +48,20 @@ Inside the summary card the result lands in: badge spinner, "Reviewing rows", "{
 
 ### 5.4 Review and Import
 
-One table of every row in the file, then one download line under it, then Tags and Verification. Above the table: the headline (15px, semibold) and "{rows} rows in your file" on the right. Columns "Rows", "Count", "What happens". A row with a count of 0 is left out.
+One table of every row in the file, then Tags and Verification. Above the table: the headline (15px, semibold) and "{rows} rows in your file" on the right. Columns "Rows", "Count", "What happens". A row with a count of 0 is left out.
 
 | Element | Copy |
 |---|---|
 | Headline | {n} new prospects will be added. None new: "No new prospects will be added". Plan full: "No new prospects can be added". Every row fails: "None of the {rows} rows can be imported" |
-| Table rows | "New prospects" {n}: Added to your list. "Already in your list" {e}: its select. "Over your plan's limit" {o}: Not imported. [Upgrade plan] to add them. "Duplicates in your file" {d}: Skipped. The first row with each email is kept. "Rows with errors" {f}, red: Not imported: missing or invalid email. |
+| Table rows | "New prospects" {n}: Added to your list. "Already in your list" {e}: its select. "Over your plan's limit" {o}: Not imported. [Upgrade plan] to add them. "Duplicates in your file" {d}: Skipped. The first row with each email is kept. "Rows with errors" {f}, red: Not imported: missing or invalid email. [Download these rows] to fix and upload again. |
 | "Already in your list" choice (Review, list import) | Production's Select between the label and the count, shown only when the count is above 0. Options named by outcome, each one's text under its name: "Fill empty fields" (Empty fields take your file's value. Filled fields stay as they are.), "Replace with your file" (Every field takes your file's value. A blank cell clears it.), "Update fields that have a value" (Fields with a value take your file's value. Empty fields stay empty.), "Leave unchanged" (Nothing changes for these prospects.). Default the first. Production's labels for reference ([conflict-action.ts](https://github.com/saleshandy/saleshandy-webui/blob/f9425f234ef9f23a3d1fe9a1bfd7b326b61b1ae5/src/components/sequence/components/sequence-single-content/components/sequence-single-contacts/components/map-fields/conflict-action.ts)): Add Missing Fields, Update All Fields, Overwrite, Skip Existing Prospects. "Replace with your file" adds a grey note after the select: "A blank cell clears the field." |
 | "Already in your list" choice (Review, sequence import) | When any are in the list: first row of the options block, label "Already in your list", the same select and notes, above Tags |
 | Repeats | Repeats are rows with the same email (case and spaces ignored); the first is imported. If that email is invalid, every copy is a row to fix |
 | Clean file | Card with one row, "New prospects" {n}. No problem lines |
-| Download line (under the table) | [Download the {N} rows not imported] to see why and fix what you can. {N} = rows with errors + over your plan's limit (a sequence import adds Won't be added and says "not added"). The only download on Review; the table rows carry none. The per-error breakdown is not on Review; it is in the file |
+| Download (in the Rows with errors row) | [Download these rows] to fix and upload again. No download line under the table. The per-error breakdown is not on Review; it is in the file |
 | Over your plan's limit (table row) | "Over your plan's limit" {over}: Not imported. [Upgrade plan] to add them. No separate amber line |
 | Plan full | Headline "No new prospects can be added"; the card row "Over your plan's limit" carries [Upgrade plan]. Tags and Verification hidden. Button "Update {n} prospects"; disabled when nothing can be updated. Badge green while rows already in the list can be updated, amber when nothing can be |
-| Every row fails | Headline "None of the {rows} rows can be imported"; one row "Rows with errors" {rows}. When one reason covers over half, grey line under the table: "{n} of {rows} have the {short reason}, which often means the wrong column is mapped to Email." (for example "email missing @"); primary button "Change mapping", no Back, the download line stays. Otherwise Back and primary "Download {rows} rows", no download line. "Upload fixed file" on the left of the footer |
+| Every row fails | Headline "None of the {rows} rows can be imported"; one row "Rows with errors" {rows}. When one reason covers over half, grey line under the table: "{n} of {rows} have the {short reason}, which often means the wrong column is mapped to Email." (for example "email missing @"); primary button "Change mapping", no Back, the download stays in the row. Otherwise Back and primary "Download {rows} rows", no link in the row. "Upload fixed file" on the left of the footer |
 | Verification | Label "Verification". ☑ "Verify emails after import", ticked by default. Under it: "Addresses already verified in the last 15 days are skipped." [Change the 15 days]. Credits line: "Up to {n} credits. You have {have}." Unticked: "No credits will be used. You can verify these from the prospect list later." |
 | Verification, credits short (amber) | "You need up to {n} credits and have {have}. Add credits, or untick this to import now and verify later." [Add credits] button. Import disabled |
 | Tags | Label "Tags"; the box is always there: "Add tags". Enter or a comma adds a tag as a chip ("Add another" after the first), Backspace removes the last, a repeat is ignored |
@@ -87,17 +87,17 @@ Sender "{Brand} <no-reply@{brand domain}>", the account's white-label brand. Sub
 | Rule | Requirement |
 |---|---|
 | Name | `{uploaded name}-not-imported.csv`; a sequence import: `{uploaded name}-not-added.csv` |
-| Columns | `Problem`, `How to fix`, then every column of the uploaded file (original order and headers), then `Row` |
-| `Row` | The row in the user's original file as a spreadsheet shows it: header is row 1 |
+| Columns | `Problem`, `How to fix`, `Affected row`, then every column of the uploaded file (original order and headers) |
+| `Affected row` | The row in the user's original file as a spreadsheet shows it: header is row 1 |
 | Lines | Every row not imported except duplicates of a row that went in: rows with errors, rows over the plan's limit, and for a sequence import every prospect the step turned away (errors 13 to 17). Blank-email rows included |
-| Counts | Lines equal {N}: Review's download line, the bell and the email |
+| Counts | Lines equal {N}: the bell and the email |
 | Over-limit rows | The last new prospects in file order. Never rows already in the list |
 | Several problems | `Problem` and `How to fix` cover the first problem found |
 | Names | No owner, teammate or sequence names anywhere in the file |
 | Plain text | Straight quotes and apostrophes only. A cell with a comma, double quote, semicolon, tab or line break is quoted; inner quotes doubled. Without the semicolon rule, LibreOffice and European-locale Excel split `a@x.com; b@y.com` and shift the row |
 | Formulas | A cell starting with `=` or `@`, or with `+` or `-` not followed by a digit, gets a leading `'` so a spreadsheet shows it as text. `+1 555 0100` is left alone |
 | Encoding | UTF-8 with BOM |
-| Second round | When the uploaded file already has `Problem`, `How to fix`, `Row`, the new file **replaces** those three columns (never adds a second set) and keeps the original `Row`. The name is never doubled |
+| Second round | When the uploaded file already has `Problem`, `How to fix`, `Affected row`, the new file **replaces** those three columns (never adds a second set) and keeps the original `Affected row`. The name is never doubled |
 | Coming back | The upload ignores the BOM. Our three columns never count toward the 120-column or 95 MB limits. Dates and numbers as a spreadsheet saves them (11/6/2026, 1,500) are read, not rejected |
 
 `Problem` names are fixed text, identical in the file and wherever a reason is named. `How to fix` starts with the action. `{col}` is the user's header; `{value}` the cell.
@@ -132,7 +132,7 @@ Same dialog, Upload and Map Fields as the list import ([sequence path today](htt
 |---|---|
 | Map Fields | Production's table footer, unchanged: "Import into [Step 1 ▾]" beside "Already in your list [Fill empty fields ▾]". Default: the lowest step |
 | Headline | "{n} prospects will be added to Step {k}". Counts new plus existing, because production adds existing prospects to the step under every After Import option |
-| Table rows | "New prospects" {n}: Added to Step {k}. ("{d} are blocked by Do Not Contact." when any; {d} is inside {n}). "Already in your list" {e} with its select. "Duplicates in your file" {r}. "Won't be added" {w}: Not added: already in this or another sequence, unsubscribed or bounced before. "Rows with errors" {f}. Under the table: [Download the {N} rows not added] to see why and fix what you can. |
+| Table rows | "New prospects" {n}: Added to Step {k}. ("{d} are blocked by Do Not Contact." when any; {d} is inside {n}). "Already in your list" {e} with its select. "Duplicates in your file" {r}. "Won't be added" {w}: Not added: already in this or another sequence, unsubscribed or bounced before. "Rows with errors" {f}: Not imported: missing or invalid email. [Download these rows] to fix and upload again. |
 | Step needs (grey, under the table) | Only when the field is mapped but some prospects have it empty: "{n} prospects have no phone number for the Step {k} call." Same for LinkedIn: "{n} prospects have no LinkedIn URL for the Step {k} task." They still import |
 | Button | "Add {n} to Step {k}" |
 | Download | `{file}-not-added.csv`: every row not added (errors 1 to 17 that apply). Rows a step can't work import, so they are not in it |
@@ -142,7 +142,7 @@ The admin setting is "Allow adding duplicate prospects in multiple sequences" (S
 
 ### 5.9 Bringing a file back
 
-A file with our three columns (`Problem`, `How to fix`, `Row`) is a file of rows not imported. Map Fields opens with the mapping of the import it came from:
+A file with our three columns (`Problem`, `How to fix`, `Affected row`) is a file of rows not imported. Map Fields opens with the mapping of the import it came from:
 
-- "Mapping restored from your import of {file}." [Clear and map again]. Grey, one line. Our three columns (`Problem`, `How to fix`, `Row`) are set to Don't import.
+- "Mapping restored from your import of {file}." [Clear and map again]. Grey, one line. Our three columns (`Problem`, `How to fix`, `Affected row`) are set to Don't import.
 - Map Fields is not skipped. Any other file maps as production does.

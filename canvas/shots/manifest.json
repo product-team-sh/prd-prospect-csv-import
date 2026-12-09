@@ -210,7 +210,7 @@
   "sec": "Review and Import",
   "id": "r01",
   "title": "Review",
-  "cap": "One table: New prospects, Already in your list, Duplicates in your file, Rows with errors; one download line under the table names the rows not imported; Tags and Verification under it",
+  "cap": "One table: New prospects, Already in your list, Duplicates in your file, Rows with errors with its download link; Tags and Verification under it",
   "file": "r01.png",
   "phone": false,
   "page": false
@@ -444,7 +444,7 @@
   "sec": "Email and the file",
   "id": "f01",
   "title": "The file of rows not imported",
-  "cap": "Problem, How to fix, the user’s own columns, then Row",
+  "cap": "Problem, How to fix, Affected row, then the user’s own columns",
   "file": "f01.png",
   "phone": false,
   "page": false

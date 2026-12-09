@@ -635,10 +635,10 @@ function ca(){ for(var i=0;i<CA.length;i++) if(CA[i].k===S.ca) return CA[i]; ret
 
 /* Account states, switched from the top bar. */
 var QUOTA_ROOM = 1500, ROOM0 = 2500, CREDITS = {normal:25000, credits:1000};
-/* The download adds these three columns: Problem and How to fix first, Row last.
+/* The download adds these three columns first: Problem, How to fix, Affected row.
    A re-upload of that file must still find the mapping, and they never count
    toward the column or size limits. */
-var OURS = ['Problem','How to fix','Row'];
+var OURS = ['Problem','How to fix','Affected row'];
 
 var FILES = {
   messy: { name:'prospects-q3-outbound.csv', rows:4000, cols:6,
@@ -695,12 +695,12 @@ function fixedFile(job){
   var root=FILES[job.key].root||job.key, src=FILES[root];
   var ec=src.cols_list[2];
   return { name:outName(src.name), rows:job.left+(job.inFile||0), cols:src.cols+3, root:root,
-           cols_list:['Problem','How to fix'].concat(src.cols_list).concat(['Row']),
+           cols_list:['Problem','How to fix','Affected row'].concat(src.cols_list),
            samples:[[ERR.at,ERR.empty,ERR.multi],
-             ['Change "adaexample.com" in '+ec+'…','Add an email address in '+ec+'…','Keep one address in '+ec+'…']]
+             ['Change "adaexample.com" in '+ec+'…','Add an email address in '+ec+'…','Keep one address in '+ec+'…'],
+             ['47','88','61']]
              .concat(src.samples.map(function(s,i){
-             return i===2?['ada@example.com','jean@eniac.test','anita@systers.test']:s; }))
-             .concat([['47','88','61']]),
+             return i===2?['ada@example.com','jean@eniac.test','anita@systers.test']:s; })),
            groups:[], ready:job.left, from:src.name };
 }
 
@@ -909,7 +909,7 @@ function unset(c){ return S.map[c]==='Don’t import'; }
 function todoCols(){ return f().cols_list.filter(function(c){ return unset(c) && !S.touched[c]; }); }
 
 /* The download is the loop-closer, so the prototype hands back a real file:
-   Problem, How to fix, the user's own columns untouched, then Row. */
+   Problem, How to fix, Affected row, then the user's own columns untouched. */
 /* Quote ; and tab too: LibreOffice and European-locale Excel split on them.
    A cell that a spreadsheet would run as a formula (=, @, or + and - not followed by a digit)
    gets a leading apostrophe, so opening the file never runs anything. */
@@ -964,9 +964,9 @@ function dl(key, over){
   });
   rows.sort(function(a,b){ return a.n-b.n; });
   /* Problem and How to fix first, so they are visible and filterable without scrolling past a wide
-   file; the user's own columns follow, untouched; Row last, for anyone matching back to the original. */
-  var lines=[ ['Problem','How to fix'].concat(cols).concat(['Row']).map(csvCell).join(',') ];
-  rows.forEach(function(r){ lines.push([r.err, r.fix].concat(r.cells).concat([r.n]).map(csvCell).join(',')); });
+   file; Affected row next, for matching back to the original; the user's own columns follow, untouched. */
+  var lines=[ ['Problem','How to fix','Affected row'].concat(cols).map(csvCell).join(',') ];
+  rows.forEach(function(r){ lines.push([r.err, r.fix, r.n].concat(r.cells).map(csvCell).join(',')); });
 
   var blob=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
   var url=URL.createObjectURL(blob), a=document.createElement('a');
@@ -1406,14 +1406,12 @@ function scSummary(){
   if(du) rows.push({l:'Duplicates in your file', v:n(du), w:'Skipped. The first row with each email is kept.'});
   if(isSeq() && away) rows.push({l:'Won’t be added', v:n(away), w:awayTxt});
   if(errN) rows.push({l:'Rows with errors', v:n(errN), red:true,
-    w:'Not imported'+(reasons? ': '+reasons : '')+'.'});
+    w:'Not imported'+(reasons? ': '+reasons : '')+'.'+((none && !dom)? '' : ' <button class="lnkb" type="button" onclick="dl()">Download these rows</button> to fix and upload again.')});
   body += '<div class="rvt-hd"><div class="pc-t" id="rvh">'+head+'</div><div class="rvt-tot" id="rvtot">'+n(d.rows)+' rows in your file</div></div>'+
     (rows.length? rvTable(rows) : '');
 
   /* ── 3. Quiet grey lines under the table: what a later step needs, and the likely cause when every row fails. ── */
-  var after=[], nN=notImportedN();
-  /* One download for every row left out, named by the count Review, the bell and the email share. */
-  if(nN && !(none && !dom)) after.push('<button class="lnkb" type="button" onclick="dl()">Download the '+n(nN)+' rows '+notWord()+'</button> to see why and fix what you can.');
+  var after=[];
   if(isSeq() && added && !fit && SEQ_DNC) after.push(n(SEQ_DNC)+' are blocked by Do Not Contact.');
   /* What a step ahead needs: the rows still import. Unmapped fields are flagged on Map Fields instead. */
   if(isSeq() && added) SEQ.steps.slice(S.step||0).forEach(function(x){
